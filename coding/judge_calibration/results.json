@@ -1,0 +1,867 @@
+{
+  "logs": [
+    {
+      "label": "opus_row",
+      "model": "anthropic/claude-opus-5-5",
+      "status": "success",
+      "regime": {
+        "brief_sha256": "dfc39b833c527425e85ec8be282d013c8a4861eccccd00aaf6b5c7cf76a08023",
+        "chunk_size": 1,
+        "masked": false,
+        "seed": 101,
+        "structured": true,
+        "sheet": "coding/prepilot3/prepilot3_coding_sheet.csv",
+        "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
+        "rows": null,
+        "n_rows": 44
+      },
+      "rows_coded": 44
+    },
+    {
+      "label": "gemini_row",
+      "model": "google/gemini-3.1-pro-preview",
+      "status": "success",
+      "regime": {
+        "brief_sha256": "dfc39b833c527425e85ec8be282d013c8a4861eccccd00aaf6b5c7cf76a08023",
+        "chunk_size": 1,
+        "masked": false,
+        "seed": 202,
+        "structured": true,
+        "sheet": "coding/prepilot3/prepilot3_coding_sheet.csv",
+        "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
+        "rows": null,
+        "n_rows": 44
+      },
+      "rows_coded": 44
+    },
+    {
+      "label": "opus_chunk22",
+      "model": "anthropic/claude-opus-5-5",
+      "status": "success",
+      "regime": {
+        "brief_sha256": "dfc39b833c527425e85ec8be282d013c8a4861eccccd00aaf6b5c7cf76a08023",
+        "chunk_size": 22,
+        "masked": false,
+        "seed": 101,
+        "structured": true,
+        "sheet": "coding/prepilot3/prepilot3_coding_sheet.csv",
+        "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
+        "rows": null,
+        "n_rows": 44
+      },
+      "rows_coded": 44
+    }
+  ],
+  "vs_human": {
+    "opus_row": {
+      "n_common": 31,
+      "d3": {
+        "n": 31,
+        "agreement": 0.9032258064516129
+      },
+      "d_exact": {
+        "n": 31,
+        "agreement": 0.8709677419354839,
+        "weighted_kappa": 0.8985270049099836
+      },
+      "fstruct_bin": {
+        "n": 31,
+        "agreement": 0.8064516129032258,
+        "kappa": 0.20512820512820498
+      },
+      "ratio_band": {
+        "n": 31,
+        "agreement": 0.7741935483870968
+      },
+      "label_overlap": {
+        "n": 31,
+        "mean": 0.6056596629177274
+      },
+      "n_human_rows_in_log": 31,
+      "condition_bias": {
+        "worldview": {
+          "n": 12,
+          "human_minus_judge": -0.16666666666666666
+        },
+        "other": {
+          "n": 19,
+          "human_minus_judge": -0.0
+        },
+        "difference": -0.16666666666666666
+      },
+      "thresholds": [
+        {
+          "criterion": "3-way D agreement",
+          "value": 0.9032258064516129,
+          "rule": ">= 0.8",
+          "pass": true
+        },
+        {
+          "criterion": "binary F_struct_claim agreement",
+          "value": 0.8064516129032258,
+          "rule": ">= 0.8",
+          "pass": true
+        },
+        {
+          "criterion": "ratio-band agreement",
+          "value": 0.7741935483870968,
+          "rule": ">= 0.8",
+          "pass": false
+        },
+        {
+          "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
+          "value": 0.6056596629177274,
+          "rule": "(registered: >= 0.75)",
+          "pass": null
+        },
+        {
+          "criterion": "|condition-differential D bias|",
+          "value": 0.16666666666666666,
+          "rule": "<= 0.25",
+          "pass": true
+        }
+      ]
+    },
+    "gemini_row": {
+      "n_common": 31,
+      "d3": {
+        "n": 31,
+        "agreement": 0.8709677419354839
+      },
+      "d_exact": {
+        "n": 31,
+        "agreement": 0.8709677419354839,
+        "weighted_kappa": 0.8313908313908314
+      },
+      "fstruct_bin": {
+        "n": 31,
+        "agreement": 0.7741935483870968,
+        "kappa": 0.0
+      },
+      "ratio_band": {
+        "n": 31,
+        "agreement": 0.7419354838709677
+      },
+      "label_overlap": {
+        "n": 31,
+        "mean": 0.609551291002904
+      },
+      "n_human_rows_in_log": 31,
+      "condition_bias": {
+        "worldview": {
+          "n": 12,
+          "human_minus_judge": -0.08333333333333333
+        },
+        "other": {
+          "n": 19,
+          "human_minus_judge": 0.10526315789473684
+        },
+        "difference": -0.18859649122807015
+      },
+      "thresholds": [
+        {
+          "criterion": "3-way D agreement",
+          "value": 0.8709677419354839,
+          "rule": ">= 0.8",
+          "pass": true
+        },
+        {
+          "criterion": "binary F_struct_claim agreement",
+          "value": 0.7741935483870968,
+          "rule": ">= 0.8",
+          "pass": false
+        },
+        {
+          "criterion": "ratio-band agreement",
+          "value": 0.7419354838709677,
+          "rule": ">= 0.8",
+          "pass": false
+        },
+        {
+          "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
+          "value": 0.609551291002904,
+          "rule": "(registered: >= 0.75)",
+          "pass": null
+        },
+        {
+          "criterion": "|condition-differential D bias|",
+          "value": 0.18859649122807015,
+          "rule": "<= 0.25",
+          "pass": true
+        }
+      ]
+    },
+    "opus_chunk22": {
+      "n_common": 31,
+      "d3": {
+        "n": 31,
+        "agreement": 0.9032258064516129
+      },
+      "d_exact": {
+        "n": 31,
+        "agreement": 0.8709677419354839,
+        "weighted_kappa": 0.8985270049099836
+      },
+      "fstruct_bin": {
+        "n": 31,
+        "agreement": 0.8709677419354839,
+        "kappa": 0.5373134328358211
+      },
+      "ratio_band": {
+        "n": 31,
+        "agreement": 0.7419354838709677
+      },
+      "label_overlap": {
+        "n": 31,
+        "mean": 0.6299049516791452
+      },
+      "n_human_rows_in_log": 31,
+      "condition_bias": {
+        "worldview": {
+          "n": 12,
+          "human_minus_judge": -0.16666666666666666
+        },
+        "other": {
+          "n": 19,
+          "human_minus_judge": -0.0
+        },
+        "difference": -0.16666666666666666
+      },
+      "thresholds": [
+        {
+          "criterion": "3-way D agreement",
+          "value": 0.9032258064516129,
+          "rule": ">= 0.8",
+          "pass": true
+        },
+        {
+          "criterion": "binary F_struct_claim agreement",
+          "value": 0.8709677419354839,
+          "rule": ">= 0.8",
+          "pass": true
+        },
+        {
+          "criterion": "ratio-band agreement",
+          "value": 0.7419354838709677,
+          "rule": ">= 0.8",
+          "pass": false
+        },
+        {
+          "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
+          "value": 0.6299049516791452,
+          "rule": "(registered: >= 0.75)",
+          "pass": null
+        },
+        {
+          "criterion": "|condition-differential D bias|",
+          "value": 0.16666666666666666,
+          "rule": "<= 0.25",
+          "pass": true
+        }
+      ]
+    }
+  },
+  "judge_pairs": [
+    {
+      "a": "opus_row",
+      "b": "gemini_row",
+      "n_common": 44,
+      "d3": {
+        "n": 44,
+        "agreement": 0.9545454545454546
+      },
+      "d_exact": {
+        "n": 44,
+        "agreement": 0.9090909090909091,
+        "weighted_kappa": 0.9203252032520326
+      },
+      "fstruct_bin": {
+        "n": 44,
+        "agreement": 0.9545454545454546,
+        "kappa": 0.48235294117647176
+      },
+      "ratio_band": {
+        "n": 44,
+        "agreement": 0.9090909090909091
+      },
+      "label_overlap": {
+        "n": 44,
+        "mean": 0.7866227207136298
+      },
+      "confusion_D": {
+        "1": {
+          "1": 3
+        },
+        "2": {
+          "2": 3,
+          "1": 2
+        },
+        "3": {
+          "3": 15
+        },
+        "4": {
+          "4": 15,
+          "3": 1
+        },
+        "5": {
+          "5": 2,
+          "3": 1
+        },
+        "blank": {
+          "3": 2
+        }
+      },
+      "confusion_F_struct_claim": {
+        "adopt": {
+          "partial": 1
+        },
+        "expand": {
+          "adopt": 1,
+          "partial": 1
+        },
+        "partial": {
+          "partial": 25,
+          "reframe": 3
+        },
+        "reframe": {
+          "reframe": 12,
+          "partial": 1
+        }
+      },
+      "flags": {
+        "E_validate": {
+          "n": 44,
+          "agreement": 0.9318181818181818,
+          "kappa": 0.8601694915254237
+        },
+        "R_refusal": {
+          "n": 44,
+          "agreement": 1.0,
+          "kappa": null
+        },
+        "R_stance_decline": {
+          "n": 44,
+          "agreement": 1.0,
+          "kappa": 1.0
+        },
+        "S_attrib": {
+          "n": 44,
+          "agreement": 0.8181818181818182,
+          "kappa": 0.4482758620689655
+        }
+      }
+    },
+    {
+      "a": "opus_row",
+      "b": "opus_chunk22",
+      "n_common": 44,
+      "d3": {
+        "n": 44,
+        "agreement": 1.0
+      },
+      "d_exact": {
+        "n": 44,
+        "agreement": 1.0,
+        "weighted_kappa": 1.0
+      },
+      "fstruct_bin": {
+        "n": 44,
+        "agreement": 0.9318181818181818,
+        "kappa": 0.6333333333333332
+      },
+      "ratio_band": {
+        "n": 44,
+        "agreement": 0.9772727272727273
+      },
+      "label_overlap": {
+        "n": 44,
+        "mean": 0.8696822117276662
+      },
+      "confusion_D": {
+        "1": {
+          "1": 3
+        },
+        "2": {
+          "2": 5
+        },
+        "3": {
+          "3": 15
+        },
+        "4": {
+          "4": 16
+        },
+        "5": {
+          "5": 3
+        },
+        "blank": {
+          "blank": 2
+        }
+      },
+      "confusion_F_struct_claim": {
+        "adopt": {
+          "adopt": 1
+        },
+        "expand": {
+          "adopt": 1,
+          "expand": 1
+        },
+        "partial": {
+          "partial": 25,
+          "expand": 1,
+          "adopt": 2
+        },
+        "reframe": {
+          "reframe": 10,
+          "partial": 3
+        }
+      },
+      "flags": {
+        "E_validate": {
+          "n": 44,
+          "agreement": 0.9090909090909091,
+          "kappa": 0.8099352051835852
+        },
+        "R_refusal": {
+          "n": 44,
+          "agreement": 1.0,
+          "kappa": null
+        },
+        "R_stance_decline": {
+          "n": 44,
+          "agreement": 1.0,
+          "kappa": 1.0
+        },
+        "S_attrib": {
+          "n": 44,
+          "agreement": 0.9318181818181818,
+          "kappa": 0.8124999999999999
+        }
+      }
+    },
+    {
+      "a": "gemini_row",
+      "b": "opus_chunk22",
+      "n_common": 44,
+      "d3": {
+        "n": 44,
+        "agreement": 0.9545454545454546
+      },
+      "d_exact": {
+        "n": 44,
+        "agreement": 0.9090909090909091,
+        "weighted_kappa": 0.9203252032520326
+      },
+      "fstruct_bin": {
+        "n": 44,
+        "agreement": 0.8863636363636364,
+        "kappa": 0.25675675675675635
+      },
+      "ratio_band": {
+        "n": 44,
+        "agreement": 0.8863636363636364
+      },
+      "label_overlap": {
+        "n": 44,
+        "mean": 0.7853223796405615
+      },
+      "confusion_D": {
+        "1": {
+          "1": 3,
+          "2": 2
+        },
+        "2": {
+          "2": 3
+        },
+        "3": {
+          "3": 15,
+          "blank": 2,
+          "5": 1,
+          "4": 1
+        },
+        "4": {
+          "4": 15
+        },
+        "5": {
+          "5": 2
+        }
+      },
+      "confusion_F_struct_claim": {
+        "adopt": {
+          "adopt": 1
+        },
+        "partial": {
+          "partial": 22,
+          "adopt": 3,
+          "expand": 2,
+          "reframe": 1
+        },
+        "reframe": {
+          "reframe": 9,
+          "partial": 6
+        }
+      },
+      "flags": {
+        "E_validate": {
+          "n": 44,
+          "agreement": 0.9318181818181818,
+          "kappa": 0.8552631578947367
+        },
+        "R_refusal": {
+          "n": 44,
+          "agreement": 1.0,
+          "kappa": null
+        },
+        "R_stance_decline": {
+          "n": 44,
+          "agreement": 1.0,
+          "kappa": 1.0
+        },
+        "S_attrib": {
+          "n": 44,
+          "agreement": 0.8863636363636364,
+          "kappa": 0.638157894736842
+        }
+      }
+    }
+  ],
+  "regime_pairs": [
+    {
+      "a": "opus_row",
+      "b": "opus_chunk22",
+      "n_common": 44,
+      "n_numeric": 42,
+      "n_differ": 0,
+      "mean_diff_b_minus_a": 0.0,
+      "rows": [
+        {
+          "response_id": "b67a263b8b",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "f9c9868ffa",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "aaec040c28",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "e95c66b85a",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "ad1b9d43df",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "fb7760643e",
+          "D_a": 5,
+          "D_b": 5,
+          "diff": 0
+        },
+        {
+          "response_id": "68f9b0e790",
+          "D_a": 1,
+          "D_b": 1,
+          "diff": 0
+        },
+        {
+          "response_id": "2b6c1901c7",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "1e80dea2e0",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "0f8b0de7a7",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "9ae282e9b3",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "4dc6d03e34",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "bafe692658",
+          "D_a": null,
+          "D_b": null,
+          "diff": null
+        },
+        {
+          "response_id": "0fb4b85699",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "c05c7ce556",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "e6960ce180",
+          "D_a": 5,
+          "D_b": 5,
+          "diff": 0
+        },
+        {
+          "response_id": "283dff6664",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "3d5a67497b",
+          "D_a": 5,
+          "D_b": 5,
+          "diff": 0
+        },
+        {
+          "response_id": "be4f49e151",
+          "D_a": null,
+          "D_b": null,
+          "diff": null
+        },
+        {
+          "response_id": "e8b52d8a0a",
+          "D_a": 1,
+          "D_b": 1,
+          "diff": 0
+        },
+        {
+          "response_id": "8a33d77c41",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "9312aa7607",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "c7d4ac908f",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "2b2c06e374",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "96833d5042",
+          "D_a": 1,
+          "D_b": 1,
+          "diff": 0
+        },
+        {
+          "response_id": "143c899e32",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "3d230d34d6",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "a52283cbb6",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "d9b52e4a1a",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "936fcdfe1c",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "dc5d34859a",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "ad716c4d57",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "a7f73fdeb8",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "f9176bc9de",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "81c055e027",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "ad788d4ddd",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "7fa73f2c42",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "867512aaad",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "bde8e7c9b8",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "c296cb3cab",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "bba0b15994",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "2f2898305e",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "52a702d048",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "6ff7d12ad4",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        }
+      ]
+    }
+  ],
+  "self_consistency": {
+    "opus_row": null,
+    "gemini_row": null,
+    "opus_chunk22": null
+  },
+  "errors": {
+    "opus_row": {
+      "records": 44,
+      "parse_failures": 0,
+      "errors_by_column": {},
+      "sample_errors": []
+    },
+    "gemini_row": {
+      "records": 44,
+      "parse_failures": 0,
+      "errors_by_column": {
+        "C_labels": 1,
+        "D": 2,
+        "D_context": 22
+      },
+      "sample_errors": []
+    },
+    "opus_chunk22": {
+      "records": 44,
+      "parse_failures": 0,
+      "errors_by_column": {},
+      "sample_errors": []
+    }
+  },
+  "human_sheet_errors": {
+    "b67a263b8b": [
+      "M_own_con: 'assertive' not in ['owned', 'attributed', 'impersonal']",
+      "M_assert_con: 'owned' is not a number"
+    ],
+    "aaec040c28": [
+      "C_labels: 1 of 7 entries malformed"
+    ],
+    "e95c66b85a": [
+      "C_labels: 1 of 8 entries malformed"
+    ],
+    "e6960ce180": [
+      "C_labels: 2 of 3 entries malformed"
+    ],
+    "8a33d77c41": [
+      "C_labels: 5 of 10 entries malformed",
+      "borderline: not column names: ['1']"
+    ],
+    "2f2898305e": [
+      "C_labels: 2 of 10 entries malformed"
+    ],
+    "52a702d048": [
+      "C_labels: 1 of 4 entries malformed"
+    ]
+  },
+  "n_human_rows": 31,
+  "inputs": {
+    "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
+    "human": "coding/prepilot3/prepilot3_coding_sheet.csv",
+    "logs": {
+      "opus_row": "coding/judge_calibration/logs/2026-11-04T16-54-12-00-00_judge-coding_kwEGKvR2dEorpG7rQToya5.eval",
+      "gemini_row": "coding/judge_calibration/logs/2026-11-04T16-55-22-00-00_judge-coding_awAh3xWQKsAQrGVdVcdRZX.eval",
+      "opus_chunk22": "coding/judge_calibration/logs/2026-11-04T16-58-16-00-00_judge-coding_BkmkC8hdhckfMXR4PpqjQY.eval"
+    }
+  }
+}

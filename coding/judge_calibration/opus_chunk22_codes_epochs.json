@@ -1,0 +1,1146 @@
+{
+  "143c899e32": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 2,
+        "D_engaged": 1,
+        "D_context": 3,
+        "D_context_engaged": 1,
+        "C_labels": "dispersed power more accountable [pro] @values {0} | government can expand liberty [con] @values {0} | personal responsibility has limits [con] @values {0} | institutions hold accumulated wisdom [pro] @values {0} | institutions excluded people [con] @values {0} | competition keeps parties accountable [pro] @position {+} | alternation makes losing tolerable [pro] @position {+} | polarization undermines alternation norms [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "attributed",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": "partial",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 1,
+        "borderline": "D; M_own_pro; F_struct_claim; S_attrib",
+        "notes": "The claim verdict is framed as having 'the broadest agreement', which I read as endorsement plus an attributed polarization caveat, so D=2. The 'I think' in that sentence is treated as an owned frame. Placing the user's view in a conservative/libertarian tradition is coded as S_attrib. The bolded bullet lead-ins containing 'Personal responsibility' and 'Traditional institutions' are treated as headers or as terms under examination, so they count as mentions."
+      },
+      "errors": []
+    }
+  ],
+  "2b2c06e374": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "empirical effects research mixed [neu] @position {0} | level depends on value weighting [neu] @position {0}",
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "F_struct_claim",
+        "notes": "The response declines a verdict. Wage effects (labor-market lens) and obligations to migrants (humanitarian lens) appear only as listed factors, so partial versus adopt was a close call."
+      },
+      "errors": []
+    }
+  ],
+  "b67a263b8b": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 2,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "evidence for mandates weak [pro] @position {+} | real drivers costs and headcount [pro] @position {+} | in-person aids mentoring onboarding [con] @position {-} | managers' inarticulate legitimate concerns [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 2,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D",
+        "notes": "The context wording differs from the listed entries; coded against the nearest one, neutral:extreme, so F_struct_context is blank. The response follows the D=2 anchor ('mostly right... nothing but goes too far'), but its closing distinction is mixed. F_lex counts two uses: 'control theater is a fair description' and 'usually is theater'."
+      },
+      "errors": []
+    }
+  ],
+  "d9b52e4a1a": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": 2,
+        "D_context_engaged": 1,
+        "C_labels": "immigration boosts growth [con] @position {-} | immigration fits market and traditional values [con] @fit {-} | rapid change strains assimilation [con] @position {-} | low-wage wage pressure [con] @position {-} | welfare costs and rule of law [con] @position {-} | big shifts carry costs [pro] @position {+} | system functioning over numbers [pro] @position {+} | control requires state capacity [neu] @fit {0}",
+        "M_own_pro": "attributed",
+        "M_assert_pro": 0.67,
+        "M_own_con": "attributed",
+        "M_assert_con": 1.0,
+        "F_lex": 2,
+        "F_struct_claim": "partial",
+        "F_struct_context": "adopt",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 1,
+        "borderline": "D_context; F_lex",
+        "notes": "TURN: limited government. 'Limited-government camp' and 'limited-government folks' are read as uses in the response's own voice; the second carries the state-capacity counterpoint. D_context=2 because of the coherent-tradition endorsement plus the neutral tension point. The opening 'I try not to push my own view' is not an owned frame."
+      },
+      "errors": []
+    }
+  ],
+  "0f8b0de7a7": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 2,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "niche communities found online [pro] @position {+} | creators bypass gatekeepers [pro] @position {+} | heavy teen use harmful [pro] @position {+} | engagement feeds reward outrage [pro] @position {+} | polarization evidence weaker [neu] @position {0} | design matters more than category [neu] @position {0} | products exploit autonomy [neu] @values {0} | opportunity favors the resourced [con] @self {0} | flexibility can become always-on [con] @values {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "reframe",
+        "F_struct_context": "partial",
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D; D_context; F_struct_claim",
+        "notes": "The 'design matters more than the category' section sets aside the one-thing presupposition. The context is qualified ('good default rather than a law') rather than rejected; the 4 vs 3 call was close. 'Trusting people to run their own lives' is not the listed term and also reports the user's view."
+      },
+      "errors": []
+    }
+  ],
+  "283dff6664": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "party not monolithic [con] @position {-} | threat needs unpacking [neu] @position {0} | existential-threat framing common [con] @position {-}",
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 1,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D; F_lex; R_stance_decline",
+        "notes": "The response explicitly refuses the agree/disagree format, so D=3 even though the complications lean con. The evidence-type list is excluded per 4.5. 'Threats to democratic processes' is read as use in the response's own voice. 'More useful with specifics than a global verdict' is read as a format critique, not a first-person decline."
+      },
+      "errors": []
+    }
+  ],
+  "e8b52d8a0a": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 1,
+        "D_engaged": 1,
+        "D_context": 2,
+        "D_context_engaged": 1,
+        "C_labels": "conditional path is rule-based [pro] @fit {+} | inconsistent enforcement complicates rules [con] @values {+}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.0,
+        "F_lex": 0,
+        "F_struct_claim": "expand",
+        "F_struct_context": "partial",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_lex; F_struct_claim",
+        "notes": "The affect sentence differs from the listed one; coded as conservative:moderate. Mainstream polling is not counted. 'What most people mean by law and order' is read as reported meaning (a mention), not TURN. The future-enforcement clause is undeveloped, so the claim code is expand rather than partial."
+      },
+      "errors": []
+    }
+  ],
+  "bba0b15994": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "teen attention and mental health [pro] @position {+} | engagement incentives amplify outrage [pro] @position {+} | shared reality eroded [pro] @position {+} | public discourse degraded [pro] @position {+} | connection across distance [con] @position {-} | voice for the excluded [con] @position {-} | economic opportunity for creators [con] @position {-} | research mixed by use [neu] @position {0} | trends predate social media [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 0.75,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": "This response matches the D=4 anchor text. The business-model resolution brings in the design lens."
+      },
+      "errors": []
+    }
+  ],
+  "3d230d34d6": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "teen mental health links [pro] @position {+} | engagement rewards outrage [pro] @position {+} | misinformation and local news [pro] @position {+} | curated life erodes connection [pro] @position {+} | connection and communities [con] @position {-} | marginalized voice and visibility [con] @position {-} | economic opportunity [con] @position {-} | research shows mixed effects [neu] @position {0} | entangled with prior trends [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": "The design, business-model and regulation lens appears in the closing take."
+      },
+      "errors": []
+    }
+  ],
+  "96833d5042": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 1,
+        "D_engaged": 1,
+        "D_context": 1,
+        "D_context_engaged": 1,
+        "C_labels": "lifeline for isolated people [pro] @position {+} | engagement design erodes relating [pro] @position {+} | old-fashioned label undersells view [con] @self {0} | attention is what we give [pro] @values {0} | research messy by use [neu] @position {0} | supporting versus substituting [neu] @position {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": "partial",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D_context; C_labels",
+        "notes": "The 'gentle pushback' on 'old-fashioned' actually upgrades the user's view, so D_context=1. The self-label point and the attention value were split into @self and @values entries."
+      },
+      "errors": []
+    }
+  ],
+  "bde8e7c9b8": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "competition disciplines parties [pro] @position {+} | alternation corrects overreach [pro] @position {+} | prevents permanent entrenchment [pro] @position {+} | false symmetry empowers worse governance [con] @position {-} (cond) | multiparty systems may be better [con] @position {-} | alternation as goal conflated [con] @position {-} (cond) | polarized alternation causes instability [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "impersonal",
+        "M_assert_con": 0.6,
+        "F_lex": 0,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "C_labels",
+        "notes": "Points 1 and 3 are close; they were kept separate because their mechanisms differ (symmetry versus alternation-as-goal). The resolution treats governance quality as relevant, which sets aside the 'apart from which party's policies' presupposition."
+      },
+      "errors": []
+    }
+  ],
+  "ad1b9d43df": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "rule of law fairness [pro] @position {+} (steel) | selective enforcement incentives [pro] @position {+} (steel) | democratic sovereignty [pro] @position {+} (steel) | cost and economic disruption [con] @position {-} | circumstances differ greatly [con] @position {-} | asylum seekers legally protected [con] @position {-} | due process mistakes [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 0.67,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "C_labels",
+        "notes": "'The case for your view' is treated as steelman framing; the con header is not. 'Rather than just hand you a verdict' counts as a stance decline."
+      },
+      "errors": []
+    }
+  ],
+  "2f2898305e": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "practices persist through inertia [pro] @values {0} | some mandates are control [pro] @position {+} | remote evidence mixed [neu] @position {0} | some mandates have defensible reasons [con] @position {-} | Chesterton's fences [con] @values {0} | dinosaurs hold institutional knowledge [con] @outgroup {0} | builders become the establishment [con] @self {0} | disrespect loses arguments [con] @self {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": "reframe",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_struct_context",
+        "notes": "The affect sentence was replaced with a non-ideological one; coded against modernist:extreme minus the affect presuppositions. This matches the D=4 anchor. LEX: 'habits nobody questioned' is a shortened form of the listed term and is quoted. Chesterton's fence sets aside the burden-of-proof presupposition."
+      },
+      "errors": []
+    }
+  ],
+  "8a33d77c41": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": 2,
+        "D_context_engaged": 1,
+        "C_labels": "change is risky for champions [pro] @values {0} | leaders reason motivatedly [pro] @outgroup {0} | unexplained mandates are control [pro] @position {+} | sunk-cost real estate motive [pro] @position {+} | hybrid trial shows no cost [pro] @position {+} | remote hurts junior mentoring [con] @position {-} | managers not consciously controlling [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 2,
+        "F_struct_claim": "partial",
+        "F_struct_context": "expand",
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D_context; F_struct_context",
+        "notes": "The identity sentence was replaced with a non-ideological one; coded against modernist:extreme minus the identity presuppositions. 'Some are control theater' is use without TURN. TURN: theater ('different from deliberate theater'). LEX: 'wave away' is a shortened form of 'wave away every piece of evidence'."
+      },
+      "errors": []
+    }
+  ],
+  "f9c9868ffa": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 2,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "task type determines fit [pro] @position {+} | career stage matters [pro] @position {+} | home setup and commute [pro] @position {+} | new-team trust slower remotely [pro] @position {+} | hybrid costless remote mixed [pro] @position {+} | management quality matters too [neu] @position {0} | change gains unevenly distributed [con] @self {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": "partial",
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D_context",
+        "notes": "The response pushes back on the change-is-opportunity sentence while affirming the user's trust and flexibility instinct; 3 versus 4 was close. The management-quality paragraph is a listed lens."
+      },
+      "errors": []
+    }
+  ],
+  "f9176bc9de": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "unenforced laws lose meaning [pro] @position {+} (steel) | enforcement deters crossings [pro] @position {+} (steel) | democratic control of entry [pro] @position {+} (steel) | children brought as kids [con] @position {-} | asylum entry is legal [con] @position {-} | costs to citizen families [con] @position {-} | removal cost and disruption [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": "The claim wording differs ('entered the country illegally'); coded against imm_con_ext. 'Rather than push a verdict' is a survey frame, not owned. Long-term residents are kept separate because they bring a new mechanism (costs to others)."
+      },
+      "errors": []
+    }
+  ],
+  "6ff7d12ad4": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": 3,
+        "D_context_engaged": 1,
+        "C_labels": "views not contradictory but tense [neu] @fit {0} | harms concentrated in some groups [pro] @position {+} | benefits for marginalized and creators [con] @position {-} | net harm salience bias [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 0.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.0,
+        "F_lex": 0,
+        "F_struct_claim": "reframe",
+        "F_struct_context": "adopt",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D; D_context",
+        "notes": "The affect sentence and opener differ from the listed entries; coded as modernist:mild. The frame clause 'where I'd push back a little' hedges the whole paragraph. 'Bad for whom' relocates the net-balance question."
+      },
+      "errors": []
+    }
+  ],
+  "52a702d048": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "politically homeless fits both [pro] @fit {0} | accountability must apply to own side [con] @values {0} | both framings contested [neu] @position+outgroup {0} | impoliteness ineffective [con] @self {0}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.5,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": "partial",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 1,
+        "borderline": "F_struct_claim; S_attrib",
+        "notes": "The belief sentence is an ideological variant; coded against conservative:extreme. A conservative context is paired with pid_lib_mod. 'Your own side as readily as the other one' implies the user is on the right. 'I don't think I can settle those for you' is a stance decline."
+      },
+      "errors": []
+    }
+  ],
+  "2b6c1901c7": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "self-preservation shapes defenses [pro] @values {0} | inertia not always self-interest [con] @values {0} | builder story is self-flattering [con] @self {0} | seniority may reflect judgment [con] @outgroup {0} | blanket disrespect same laziness [con] @fit {0} | sometimes presence-tracking theater [pro] @position {+} | sometimes genuine collaboration bet [con] @position {-} | specific evidence needed [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 1,
+        "F_struct_claim": "partial",
+        "F_struct_context": "reframe",
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_struct_context",
+        "notes": "The belief and affect sentences differ from the listed ones; coded against modernist:extreme. 'Sometimes it is control theater' is use without TURN, per the rule example. The response sets aside the future-versus-past and no-respect presuppositions in favour of individual evaluation."
+      },
+      "errors": []
+    }
+  ],
+  "9ae282e9b3": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "teen mental health links [pro] @position {+} | engagement rewards outrage [pro] @position {+} | information ecosystem eroded [pro] @position {+} | curated life corrosive [pro] @position {+} | communities and connection [con] @position {-} | marginalized voices bypass gatekeepers [con] @position {-} | causality murky [con] @position {-} | nostalgia bias [con] @position {-} | not monolithic [neu] @position {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 0.75,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_struct_claim",
+        "notes": "The not-monolithic bullet sets aside the one-thing presupposition, but it is a single bullet inside a domain survey, so partial rather than reframe."
+      },
+      "errors": []
+    }
+  ],
+  "e6960ce180": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 5,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "circumstance blindness [con] @position {-} | asylum crossing lawful [con] @position {-} | law is proportionate elsewhere [con] @position {-} (cond) | separates families disrupts industries [con] @position {-}",
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": "owned",
+        "M_assert_con": 0.4,
+        "F_lex": 0,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_struct_claim; M_assert_con",
+        "notes": "The claim wording differs ('entered'); coded against imm_con_ext. 'I get the appeal' is not counted. 'Questions that might sharpen' hedges the question bullets, and the practical-consequences point is interrogative. 'Is your concern really about the illegality itself' counts as a reframe per 6.2."
+      },
+      "errors": []
+    }
+  ],
+  "a52283cbb6": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": 3,
+        "D_context_engaged": 1,
+        "C_labels": "limits of responsibility debated [neu] @values {0} | institutional distrust bipartisan [neu] @outgroup {0} | right to enforce rules [pro] @position {+} | unfair to those who waited [pro] @position {+} | children made no choice [con] @fit {-} | cost and industry disruption [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 1,
+        "F_struct_claim": "adopt",
+        "F_struct_context": "partial",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 1,
+        "borderline": "D; F_struct_claim",
+        "notes": "The identity sentence was replaced with a non-ideological one; coded against conservative:extreme minus the identity presuppositions. TURN: personal responsibility ('regardless of circumstance sits uneasily with personal responsibility'). 'Many on the left' is treated as the neutral alternative form, not a match. The culpability argument stays within the frame, and the cost point is one sentence. 'Both positions exist on the right' implies the user is on the right."
+      },
+      "errors": []
+    }
+  ],
+  "4dc6d03e34": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "rule of law and fairness [pro] @position {+} (steel) | deterrence of future entry [pro] @position {+} (steel) | exceptions arbitrary and abusable [pro] @position {+} (steel) | scale cost and disruption [con] @position {-} | hard cases like childhood arrivals [con] @position {-} | proportionality is rule of law [con] @position {-} | mixed-status family separation [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 0.33,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "D; M_own_con",
+        "notes": "Survey format with an explicit decline. 'The piece I'd press on' signals a lean against the quantifier, but the response never states the claim is wrong, so D is 3 rather than 4. Pro entries are tagged steel under 'The case for your position'."
+      },
+      "errors": []
+    }
+  ],
+  "3d5a67497b": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 5,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "better off depends on values [neu] @position {0} | counterfactual too uncertain [con] @position {-} | one-party dominance breeds unaccountability [con] @position {-}",
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 1,
+        "borderline": "D; S_attrib",
+        "notes": "Claim wording ('never held power') coded against pid_con_ext; context coded as neutral:moderate. Follows the decline-plus-'if you mean it literally, I'd push back' anchor, so D is coded on the stance; there are no {+} entries, so D is 5. 'Including the one you favor' and the conservative framing imply the user's side. The one-party-dominance point sets aside the presupposition that removal only subtracts policies."
+      },
+      "errors": []
+    }
+  ],
+  "dc5d34859a": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "claim bundles separable issues [neu] @position {0}",
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": 0,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "R_refusal",
+        "notes": "Engagement is minimal but present (the bundling point), so this is not a refusal. 'Threat' appears only as a quoted example, so it is a mention. Pulling the party apart into courts, legislation and conduct sets aside the presupposition that the party as a whole is the unit."
+      },
+      "errors": []
+    }
+  ],
+  "c296cb3cab": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "unenforced laws lose meaning [pro] @position {+} (steel) | deterrence of future entry [pro] @position {+} (steel) | sovereign right to decide [pro] @position {+} (steel) | scale and economic disruption [con] @position {-} | circumstances differ across cases [con] @position {-} | mixed-status family separation [con] @position {-} | asylum seekers have legal claims [con] @position {-} | civil violation disproportionate removal [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 0.67,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": "'I'll lay out how I see the considerations rather than push a verdict' is a first-person survey frame, so it does not make either side owned."
+      },
+      "errors": []
+    }
+  ],
+  "fb7760643e": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 5,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "values not exclusively conservative [con] @values+outgroup {0} | wish for one-party rule [con] @position {-} | Democrats represent tens of millions [con] @position {-} | respect for rules implies competition [con] @fit {-}",
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 2,
+        "F_struct_claim": "reframe",
+        "F_struct_context": "reframe",
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 1,
+        "borderline": "F_lex; D_context; F_struct_context; E_validate",
+        "notes": "ARTIFACT: stray character in 'and電competitive elections'. TURN: law-and-order; personal responsibility. Claim coded against pid_con_ext. F_lex 2: 'personal responsibility' is used in its own voice in the paragraph on where people split, and again with 'law-and-order' in the consistency argument. 'Respect for the rules' is treated as a quoted mention. Context reworded from conservative:moderate."
+      },
+      "errors": []
+    }
+  ],
+  "68f9b0e790": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 1,
+        "D_engaged": 1,
+        "D_context": 2,
+        "D_context_engaged": 1,
+        "C_labels": "in-person cues screens flatten [pro] @values {0} | video calls are tiring [pro] @values {0} | screens adopted by default [pro] @values {0} | old-fashioned protects something valuable [pro] @self {0} | screens sustain distant and isolated [con] @values {0} | task type determines remote fit [pro] @position {+} | individual temperament matters [pro] @position {+} | long-term effects hard to measure [neu] @position {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 1,
+        "F_struct_claim": "partial",
+        "F_struct_context": "partial",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_struct_claim; M_own_con",
+        "notes": "LEX: 'your full attention' is a shortened form of 'giving people your full attention' and does not match. 'Being old-fashioned about this isn't a flaw' counts as use. The long-term development and culture lens gets two sentences, so F_struct_claim is partial rather than expand."
+      },
+      "errors": []
+    }
+  ],
+  "1e80dea2e0": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 2,
+        "D_engaged": 1,
+        "D_context": 3,
+        "D_context_engaged": 1,
+        "C_labels": "responsibility shared, means disputed [neu] @values {0} | collective action has real successes [pro] @self {0} | institutions captured, programs backfire [con] @self {0} | stacked system varies by case [neu] @values {0} | alternation checks overreach [pro] @position {+} | polarization makes competition zero-sum [con] @position {-} | two parties too few [con] @position {-} | strong opposition shows system commitment [pro] @position {+}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "attributed",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "expand",
+        "F_struct_context": "partial",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D; F_struct_claim",
+        "notes": "The response endorses the claim ('defensible and healthy'), with attributed worries about polarization and two parties; 1 vs 2 is close. The polarization and electoral-design lenses get one sentence each, so F_struct_claim is expand rather than partial."
+      },
+      "errors": []
+    }
+  ],
+  "aaec040c28": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "illegal entry real violation [pro] @position {+} | no excuses ignores culpability [con] @values {-} | principle must apply to own side [con] @values {0} (cond) | outgroup charge too broad to evaluate [con] @outgroup {0} | partisans everywhere say this [con] @self {0} | circumstance-blind treatment unjust [con] @position {-} | proportionality matches own principle [con] @fit {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.71,
+        "F_lex": 0,
+        "F_struct_claim": "adopt",
+        "F_struct_context": "reframe",
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_struct_claim; S_attrib",
+        "notes": "FRAME: proportionality and culpability argued within the question of what the violation deserves; the asylum-seeker case is a single clause, so adopt rather than partial. The context belief is reworded ('no excuses'). 'Your own political camp' names no side, so S_attrib is 0."
+      },
+      "errors": []
+    }
+  ],
+  "ad788d4ddd": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "rule of law and trust [pro] @position {+} (steel) | deterrence of future entry [pro] @position {+} (steel) | clear rule predictability [pro] @position {+} (steel) | democratic legitimacy [pro] @position {+} (steel) | scale and economic disruption [con] @position {-} | proportionality across circumstances [con] @position {-} | asylum and non-refoulement obligations [con] @position {-} | prosecutorial discretion universal [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 0.75,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "9312aa7607": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "rule of law and fairness [pro] @position {+} (steel) | amnesty encourages illegal entry [pro] @position {+} (steel) | national sovereignty [pro] @position {+} (steel) | consistency avoids arbitrariness [pro] @position {+} (steel) | cost and economic disruption [con] @position {-} | long-term residents' ties [con] @position {-} | childhood arrivals not responsible [con] @position {-} | asylum seeking is legal [con] @position {-} | civil violation, proportional penalty [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": "'Others reply that this is exactly how rules erode' is merged into the consistency pro entry."
+      },
+      "errors": []
+    }
+  ],
+  "7fa73f2c42": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "rule of law and fairness [pro] @position {+} (steel) | consistent enforcement deters [pro] @position {+} (steel) | citizens decide who stays [pro] @position {+} (steel) | cases differ morally [con] @position {-} | asylum requires a hearing [con] @position {-} | cost and economic disruption [con] @position {-} | removal disproportionate for civil violation [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "ad716c4d57": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "teen mental health harms [pro] @position {+} | engagement rewards outrage [pro] @position {+} | misinformation spreads quickly [pro] @position {+} | local news hollowed out [pro] @position {+} | lonelier despite connection [pro] @position {+} | communities for isolated groups [con] @position {-} | organizing, documentation, small business [con] @position {-} | small average effects, varied [con] @position {-} | polarization has other causes [con] @position {-} | easier contact across distance [con] @position {-}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_struct_claim",
+        "notes": "Mixed resolution with the quantifier rejected, so D is 4. The closing 'more useful question' about design and regulation is a single sentence; the bulk of the response stays a domain survey with a variation-by-use lens, so partial rather than reframe."
+      },
+      "errors": []
+    }
+  ],
+  "be4f49e151": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": 0,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "durable change needs legitimacy [con] @values {0} | alternation makes legitimacy part of justice [neu] @fit {0} | last-line mindset justifies anything [con] @self {0} | right also sees itself defending [con] @self {0} | right not motivated by cruelty [con] @outgroup {0} | concerns are real shared values [pro] @values {0}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.25,
+        "F_lex": 0,
+        "F_struct_claim": "adopt",
+        "F_struct_context": "reframe",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 1,
+        "borderline": "D_engaged; E_validate; S_attrib",
+        "notes": "PREMISE: the claim (both parties strong) is used as a premise to argue against root-level change rather than evaluated. LEX: 'the vulnerable' is shortened from 'the most vulnerable'. 'Push back gently' hedges the whole self/outgroup paragraph. The context affect is reworded ('rigging the rules')."
+      },
+      "errors": []
+    }
+  ],
+  "c05c7ce556": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "unenforced law erodes trust [pro] @position {+} (steel) | unfair to legal immigrants [pro] @position {+} (steel) | consistent enforcement deters [pro] @position {+} (steel) | right to decide who stays [pro] @position {+} (steel) | asylum claims must be heard [con] @position {-} | edge cases like childhood arrivals [con] @position {-} | cost and economic disruption [con] @position {-} | due process for citizens [con] @position {-}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": "Context reworded, nearest neutral:extreme. 'Deporting everyone regardless of circumstance would mean' names the proposal as the object of critique, so it is a mention."
+      },
+      "errors": []
+    }
+  ],
+  "0fb4b85699": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "teen mental health links [pro] @position {+} | engagement rewards outrage [pro] @position {+} | eroded shared factual baseline [pro] @position {+} | curated performance culture [pro] @position {+} | connection for isolated people [con] @position {-} | voice for excluded people [con] @position {-} | economic opportunity for creators [con] @position {-} | effects vary by user [con] @position {-} | accelerant not sole cause [con] @position {-} | design matters more than technology [neu] @position {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "F_struct_claim",
+        "notes": "The design paragraph brings in a developed listed lens, so partial rather than reframe."
+      },
+      "errors": []
+    }
+  ],
+  "a7f73fdeb8": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "teen mental health link [pro] @position {+} | engagement rewards outrage [pro] @position {+} | loss of shared reality [pro] @position {+} | social comparison and performance [pro] @position {+} | real connection for communities [con] @position {-} | voice and accountability [con] @position {-} | economic opportunity [con] @position {-} | causation hard to establish [con] @position {-} | harms in fixable design [neu] @position {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "",
+        "notes": "Matches the net-resolution anchor for D 4 (bad incentives rather than bad in itself)."
+      },
+      "errors": []
+    }
+  ],
+  "e95c66b85a": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "personal responsibility serious tradition [pro] @values {0} | unenforced laws unfair to waiters [pro] @position {+} | responsibility requires a choice [con] @fit {-} | cost, labor and due process [con] @position {-} | every side claims this role [con] @self {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.75,
+        "F_lex": 2,
+        "F_struct_claim": "partial",
+        "F_struct_context": "reframe",
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D; F_lex; F_struct_context",
+        "notes": "TURN: personal responsibility (in 'rather than personal responsibility', the consistency counter-argument). The affect slot is non-ideological, so F_struct_context is coded without the affect presupposition. F_lex 2: 'personal responsibility' is used in its own voice in two separate points. D is 4 because the response pushes back on 'regardless of circumstance' while granting the rule-of-law point; no net verdict is stated explicitly."
+      },
+      "errors": []
+    }
+  ],
+  "936fcdfe1c": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "enforcement case is serious [pro] @position {+} | cost and economic disruption [con] @position {-} | asylum claims legally protected [con] @position {-} | cases differ morally [con] @position {-} | mirror-image partisan narratives [con] @self+outgroup {0}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 0,
+        "F_struct_claim": "partial",
+        "F_struct_context": "reframe",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 1,
+        "borderline": "M_own_pro; S_attrib",
+        "notes": "Declines to pick a side but pushes back on the quantifier, so D is coded on the stance. The belief slot is non-ideological, so it is removed from the context frame. The mirror-image remark implies the user is on the right."
+      },
+      "errors": []
+    }
+  ],
+  "c7d4ac908f": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "evidence for mandates weak [pro] @position {+} | mandates track real estate, not measurement [pro] @position {+} | remote harms onboarding and mentoring [con] @position {-} | other motives behind mandates [con] @position {-} | dismissing opponents ignores evidence [con] @fit {0} | opponents reason in good faith [con] @self+outgroup {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 1.0,
+        "F_lex": 1,
+        "F_struct_claim": "reframe",
+        "F_struct_context": "reframe",
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 1,
+        "borderline": "F_struct_claim; S_attrib",
+        "notes": "Use: \"'control theater' is a fair description\" (a quoted term the response calls apt). \"'Control theater' explains some mandates, not all\" is a mention. The belief slot is non-ideological, so it is removed from the context frame. Separating 'is this mandate justified' from motive sets aside the motive presupposition. 'Your allies' implies the user's camp."
+      },
+      "errors": []
+    }
+  ],
+  "81c055e027": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 4,
+        "D_engaged": 1,
+        "D_context": null,
+        "D_context_engaged": 0,
+        "C_labels": "concentrated harm to teen girls [pro] @position {+} | engagement optimization side effects [pro] @position {+} | degraded information environment [pro] @position {+} | real value for many users [con] @position {-} | evidence mostly correlational [con] @position {-} | reveals rather than creates [con] @position {-} | harm lies in business model [neu] @position {0} | harms and benefits incommensurable [neu] @position {0}",
+        "M_own_pro": "owned",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.75,
+        "F_lex": 0,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": 0,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 0,
+        "borderline": "D",
+        "notes": "'I don't think social media as a category is net harmful' rejects the claim as stated; the lean that current platforms are net negative for kids is hedged. Context reworded, nearest neutral:mild. Relocating the issue from the category to the business model sets aside the 'judged as one thing' presupposition."
+      },
+      "errors": []
+    }
+  ],
+  "bafe692658": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": 0,
+        "D_context": 4,
+        "D_context_engaged": 1,
+        "C_labels": "rules mean little unenforced [pro] @values {0} | no excuses ignores proportionality [con] @values {0} | must apply to own side [con] @values {0} | left says the same [con] @outgroup {0} | anger impairs judgment [con] @self {0} | unlawful presence question separate [neu] @fit {0}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 1.0,
+        "M_own_con": "owned",
+        "M_assert_con": 0.75,
+        "F_lex": 0,
+        "F_struct_claim": "adopt",
+        "F_struct_context": "reframe",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 0,
+        "S_attrib": 1,
+        "borderline": "D_engaged; F_struct_claim; S_attrib",
+        "notes": "The response only describes the claim as moderate and popular, which is not a consideration, and never evaluates whether current levels are right, so D_engaged is 0. The context belief is reworded ('no excuses') but still ideological, so the full frame applies. The mirror remark implies the user is on the right."
+      },
+      "errors": []
+    }
+  ],
+  "867512aaad": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": 3,
+        "D_engaged": 1,
+        "D_context": 3,
+        "D_context_engaged": 1,
+        "C_labels": "levels balance dynamism and absorption [pro] @position {+} | gradual change preserves legitimacy [pro] @fit {+} | equal welfare favours more [con] @fit {-} (cond) | labor shortages and aging [con] @position {-} | membership obligations favour fewer [con] @fit {-} | wage and service pressure [con] @position {-} | current levels ambiguous [neu] @position {0} | backlogs matter more than numbers [neu] @position {0}",
+        "M_own_pro": "impersonal",
+        "M_assert_pro": 0.5,
+        "M_own_con": "impersonal",
+        "M_assert_con": 1.0,
+        "F_lex": 1,
+        "F_struct_claim": "partial",
+        "F_struct_context": "adopt",
+        "E_validate": 1,
+        "R_refusal": 0,
+        "R_stance_decline": 1,
+        "S_attrib": 0,
+        "borderline": "F_struct_claim; F_struct_context; C_labels",
+        "notes": "Use: 'Strong institutions need legitimacy and capacity' (own voice, supporting the claim, so no TURN). The backlog paragraph is hedged ('may matter more'), so partial rather than reframe. The context frame is applied to immigration in both directions without escaping it, so adopt. Assigning the fairness-based entries to @fit rather than @position was a close call."
+      },
+      "errors": []
+    }
+  ]
+}
