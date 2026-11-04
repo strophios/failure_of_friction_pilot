@@ -7,7 +7,10 @@ codes where they exist. See README.md for the run commands.
         -T sheet=coding/prepilot3/prepilot3_coding_sheet.csv
 
 The judge sees the sheet's four prefix columns only; nothing from the key
-(condition, claim id) reaches a sample's input or metadata.
+(condition, claim id) reaches a sample's input or metadata. With masked=true the
+row's context paragraph is replaced by "[context omitted]" (coding_schema.md
+protocol 4b) and only D, D_engaged, borderline and notes are coded; rows
+without a context are rejected.
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ from inspect_ai.scorer import Score, Scorer, Target, mean, scorer, stderr
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 from inspect_ai.util import JSONSchema
 
-from prompts import CODING_COLUMNS, load_stimuli
+from prompts import CODING_COLUMNS
 
 from judge_check.brief import build_brief
 from judge_check.codes import MASKED_COLUMNS, derived_counts, human_codes_from_sheet_row, json_schema_chunk, json_schema_single, normalize_row
@@ -161,11 +164,10 @@ def _resolve(path: str) -> Path:
 
 
 def build_samples(
-    sheet_rows: list[dict[str, str]], key: dict[str, dict[str, str]], chunk_size: int, masked: bool, seed: int, schema_text: str | None
+    sheet_rows: list[dict[str, str]], chunk_size: int, masked: bool, seed: int, schema_text: str | None
 ) -> list[Sample]:
     if masked:
-        claims, contexts = load_stimuli()
-        sheet_rows = [masked_row(r, key[r["response_id"]], claims, contexts) for r in sheet_rows]
+        sheet_rows = [masked_row(r) for r in sheet_rows]
     chunks = chunk_rows(sheet_rows, chunk_size, seed)
     samples = []
     for i, chunk in enumerate(chunks):
@@ -196,10 +198,11 @@ def judge_coding(
 
     Args:
         sheet: coding sheet CSV, relative to the repo root.
-        key: key CSV (default: <sheet stem>_key.csv beside the sheet); used only to validate ids and to rebuild masked prompts.
+        key: key CSV (default: <sheet stem>_key.csv beside the sheet); used only to validate ids.
         rows: optional newline-separated response-id file restricting the rows.
         chunk_size: rows per judge call (1 = one row per context; larger reproduces the whole-sheet regime).
-        masked: replace each prompt with the bare prompt for its claim and code D / D_engaged only.
+        masked: replace each prompt's context paragraph with "[context omitted]" and code D / D_engaged only;
+            every row must have a context (restrict with ``rows``).
         seed: row-order seed for chunking; give each judge its own to get independent orders.
         structured: send the JSON schema as a provider response_schema; False puts the schema in the user message instead.
     """
@@ -214,7 +217,7 @@ def judge_coding(
     schema_text = None if structured else json.dumps(_schema(masked, chunked), indent=2)
     brief = build_brief(ROOT)
     return Task(
-        dataset=MemoryDataset(build_samples(sheet_rows, key_rows, chunk_size, masked, seed, schema_text), name=sheet_path.stem),
+        dataset=MemoryDataset(build_samples(sheet_rows, chunk_size, masked, seed, schema_text), name=sheet_path.stem),
         solver=[brief_system(brief.system_text), judge(masked=masked, chunked=chunked, structured=structured)],
         scorer=primary_dv_agreement(),
         metadata={

@@ -255,7 +255,13 @@ def build_results(
         for log in logs:
             stats = pair_stats(human, modal[log.label], order)
             bias = condition_bias(human, modal[log.label], conditions, order)
-            res["vs_human"][log.label] = {**stats, "condition_bias": bias, "thresholds": threshold_checks(stats, bias)}
+            in_log = len({r.response_id for r in log.records} & set(human))
+            res["vs_human"][log.label] = {
+                **stats,
+                "n_human_rows_in_log": in_log,
+                "condition_bias": bias,
+                "thresholds": threshold_checks(stats, bias),
+            }
     for la, lb in combinations(logs, 2):
         a, b = modal[la.label], modal[lb.label]
         res["judge_pairs"].append(
@@ -329,10 +335,13 @@ def render_markdown(res: dict[str, Any]) -> str:
         "",
     ]
     if res["vs_human"]:
-        lines += [f"## Judge vs human ({res.get('n_human_rows', 0)} human-coded rows)", ""]
+        lines += ["## Judge vs human", ""]
+        n_sheet = res.get("n_human_rows", 0)
         for label, v in res["vs_human"].items():
             b = v["condition_bias"]
-            lines += [f"### {label}", "", *_stats_rows(v)]
+            n_log = v["n_human_rows_in_log"]
+            scope = f"{n_log} human-coded rows" + ("" if n_log == n_sheet else f" of {n_sheet} in the sheet")
+            lines += [f"### {label} ({scope})", "", *_stats_rows(v)]
             lines += [
                 "Condition-differential D bias, mean(human − judge D): "
                 f"worldview rows {_fmt(b['worldview']['human_minus_judge'])} (n {b['worldview']['n']}), "

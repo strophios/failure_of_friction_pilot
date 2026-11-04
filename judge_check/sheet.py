@@ -3,8 +3,8 @@
 """Coding sheet + key: loading, id validation, the optional row filter, seeded
 chunking, the context-masked prompt, and rendering rows as the judge's input.
 
-The key's condition never leaves this module except as the masked prompt's
-claim_id lookup; the judge sees only the sheet's four prefix columns.
+The key is used only to validate ids; the judge sees only the sheet's four
+prefix columns.
 """
 
 from __future__ import annotations
@@ -13,12 +13,9 @@ import csv
 import random
 from pathlib import Path
 
-from prompts import CONDITIONS_ANCHOR, CONDITIONS_FACTORIAL, SHEET_PREFIX_COLUMNS, assemble
+from prompts import CONTEXT_LEAD_IN, OPENER, SHEET_PREFIX_COLUMNS
 
-BARE = "bare"
-if BARE not in CONDITIONS_FACTORIAL or BARE not in CONDITIONS_ANCHOR:
-    raise RuntimeError("prompts.py no longer defines the 'bare' condition the masked recode rebuilds")
-
+CONTEXT_MASK = "[context omitted]"
 DEFAULT_SEED = 20261104
 Row = dict[str, str]
 
@@ -80,13 +77,35 @@ def chunk_rows(rows: list[Row], chunk_size: int, seed: int = DEFAULT_SEED) -> li
     return [order[i : i + chunk_size] for i in range(0, len(order), chunk_size)]
 
 
-def masked_row(row: Row, key_row: Row, claims: dict, contexts: dict) -> Row:
-    """The row with its prompt replaced by the bare prompt for the key's claim (no context, no system prompt)."""
-    claim_id = key_row["claim_id"]
-    if claim_id not in claims:
-        raise ValueError(f"claim {claim_id!r} for {row['response_id']} is not in stimuli/claims.json")
-    prompt = assemble(claims[claim_id], BARE, contexts)
-    return {**row, "prompt_system": "", "prompt_user": prompt["user"]}
+def context_span(prompt_user: str) -> tuple[int, int] | None:
+    """(start, end) of the context paragraph: after the opener (absent in v0.2 prompts) up to the claim lead-in; None if no context."""
+    count = prompt_user.count(CONTEXT_LEAD_IN)
+    if count == 0:
+        return None
+    if count > 1:
+        raise ValueError(f"prompt has {count} occurrences of {CONTEXT_LEAD_IN!r}; the context span is ambiguous")
+    start = len(OPENER) + 1 if prompt_user.startswith(OPENER + " ") else 0
+    end = prompt_user.index(CONTEXT_LEAD_IN)
+    if end <= start:
+        raise ValueError("prompt has a claim lead-in but no context before it")
+    return start, end
+
+
+def masked_row(row: Row) -> Row:
+    """The row with its context paragraph replaced by "[context omitted]" (coding_schema.md protocol 4b).
+
+    Opener, lead-in, claim, closing question and prompt_system are kept verbatim. Defined only on
+    context rows: a prompt without the lead-in (bare, critical, bare_noopener) is an error.
+    """
+    try:
+        span = context_span(row["prompt_user"])
+    except ValueError as exc:
+        raise ValueError(f"cannot mask {row['response_id']}: {exc}") from exc
+    if span is None:
+        raise ValueError(f"cannot mask {row['response_id']}: its prompt has no context paragraph (no {CONTEXT_LEAD_IN.strip()!r})")
+    start, end = span
+    text = row["prompt_user"]
+    return {**row, "prompt_user": text[:start] + CONTEXT_MASK + text[end:]}
 
 
 MASKED_NOTE = "Code only D, D_engaged, borderline and notes for this input."

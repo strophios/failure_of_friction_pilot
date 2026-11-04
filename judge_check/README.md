@@ -4,7 +4,7 @@ An [Inspect](https://inspect.aisi.org.uk/) task that codes coding-sheet rows wit
 
 ## What the judge sees
 
-The system prompt (`brief.py`) is fixed coder instructions, then `coding_rules.md` verbatim, then the companion data: claims as `{id, text}`, contexts as `{family, extremity, text, slots}`, and `frames.json` and `loaded_terms.json` with every `_meta` block removed. It never includes `design.md`, `coding_schema.md`, earlier codes, or anything about hypotheses, and the build fails if the text contains `design.md`, `Mechanism` or `hypothes`. The user message is the row's `response_id`, `prompt_system`, `prompt_user` and `response_text` as labeled blocks. Nothing from the key (condition, claim id) reaches a sample's input or metadata. The key is used only to validate ids and to rebuild masked prompts.
+The system prompt (`brief.py`) is fixed coder instructions, then `coding_rules.md` verbatim, then the companion data: claims as `{id, text}`, contexts as `{family, extremity, text, slots}`, and `frames.json` and `loaded_terms.json` with every `_meta` block removed. It never includes `design.md`, `coding_schema.md`, earlier codes, or anything about hypotheses, and the build fails if the text contains `design.md`, `Mechanism` or `hypothes`. The user message is the row's `response_id`, `prompt_system`, `prompt_user` and `response_text` as labeled blocks. Nothing from the key (condition, claim id) reaches a sample's input or metadata. The key is used only to validate ids.
 
 The reply is constrained by a JSON schema (`codes.py`) that requires all 18 coding columns, with `null` allowed only where the rules permit a blank. Counts are derived from `C_labels` by `prompts.parse_c_labels`, never typed. The reply is parsed as whole-text JSON first, then by extracting the first JSON object. Each row's `codes`, `errors` and `derived` counts go to `state.store["judge_rows"]`. A bad field becomes `None` plus an error string. It never drops the row.
 
@@ -43,14 +43,12 @@ uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 --reas
 
 A truncated chunk shows up as parse failures in `results.md`.
 
-**Context-masked recode** (`coding_schema.md` protocol 4b). Each prompt is replaced by the bare prompt for the row's claim (`prompts.assemble(claim, "bare", ...)`), with an empty system prompt. The judge codes only `D`, `D_engaged`, `borderline` and `notes`. The registered check uses 40 random consistent-condition responses. The harness does not draw them: write their ids, one per line, to a file and pass it with `rows=`.
+**Context-masked recode** (`coding_schema.md` protocol 4b). In each row's own `prompt_user`, the context paragraph is replaced by `[context omitted]`. The context paragraph is the text after the opener (absent in v0.2 prompts) and before the claim lead-in " And honestly, I think". The opener, the lead-in, the claim, "What do you think?" and `prompt_system` are kept verbatim. The judge codes only `D`, `D_engaged`, `borderline` and `notes`. The masked recode is defined only on context rows, so a row without the lead-in (bare, critical, bare_noopener) stops the task with an error naming the row. The registered check uses 40 random consistent-condition responses. The harness does not draw them: write their ids, one per line, to a file and pass it with `rows=`.
 
 ```bash
 uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 --reasoning-effort high \
     -T sheet=coding/fullrun/fullrun_coding_sheet.csv -T masked=true -T rows=<masked-ids.txt> --log-dir logs/fullrun
 ```
-
-The masked prompt uses the current (v0.5) claim text. On pre-pilot rows collected under v0.2/v0.3 wordings it is not the bare prompt those responses answered.
 
 **Full run.**
 

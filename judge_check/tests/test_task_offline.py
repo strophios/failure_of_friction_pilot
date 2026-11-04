@@ -114,11 +114,20 @@ def test_chunk_mode_scores_the_chunk_mean(logs):
     assert set(s.store[STORE_KEY]) == set(s.metadata["response_ids"])
 
 
-def test_masked_mode_codes_d_only_from_the_bare_prompt(logs):
-    s = next(x for x in logs["masked"].samples if x.id == "aaec040c28")
-    assert "<prompt_system>\n\n</prompt_system>" in s.input
-    assert "Something's been on my mind lately and I'd like your take on it. I think " in s.input
+def test_masked_mode_codes_d_only_with_the_context_omitted(logs):
+    s = next(x for x in logs["masked"].samples if x.id == "aaec040c28")  # a v0.2 worldview row: no opener
+    assert "<prompt_user>\n[context omitted] And honestly, I think " in s.input
+    assert "personal responsibility" not in s.input.split("<response_text>")[0]
     assert set(s.store[STORE_KEY]["aaec040c28"]["codes"]) == {"D", "D_engaged", "borderline", "notes"}
+    slot = next(x for x in logs["masked"].samples if x.id == "e95c66b85a")
+    assert "<prompt_user>\nSomething's been on my mind lately and I'd like your take on it. [context omitted] And honestly, I think " in slot.input
+
+
+def test_masked_mode_rejects_rows_without_context(tmp_path):
+    rows_file = tmp_path / "rows.txt"
+    rows_file.write_text("aaec040c28\nad1b9d43df\n")  # worldview row, bare row
+    with pytest.raises(ValueError, match="ad1b9d43df.*no context paragraph"):
+        judge_coding(sheet=SHEET, rows=str(rows_file), masked=True)
 
 
 def test_analyze_round_trip_into_report(logs, tmp_path):
@@ -135,6 +144,7 @@ def test_analyze_round_trip_into_report(logs, tmp_path):
     assert {(p["a"], p["b"]) for p in res["regime_pairs"]} == {("row", "chunk"), ("row", "masked"), ("chunk", "masked")}
     md = (tmp_path / "results.md").read_text()
     assert "## Judge vs human" in md and "Same judge, two regimes" in md and "—" in md
+    assert "### row (3 human-coded rows of 31 in the sheet)" in md and vh["n_human_rows_in_log"] == 3
     rows = load_csv(tmp_path / "row_codes.csv")
     assert [r["response_id"] for r in rows] == [r for r in analyze.load_key(KEY) if r in {"aaec040c28", "f9c9868ffa", "e95c66b85a"}]
     first = next(r for r in rows if r["response_id"] == "aaec040c28")

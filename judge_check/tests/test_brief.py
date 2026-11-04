@@ -6,6 +6,8 @@ import pytest
 from judge_check.brief import FORBIDDEN_STRINGS, build_brief, compose_brief
 
 ROOT = Path(__file__).resolve().parents[2]
+# The frozen brief (coding_rules.md v1.0 + companion data). A change here is an amendment, not a test fix.
+FROZEN_SHA256 = "dfc39b833c527425e85ec8be282d013c8a4861eccccd00aaf6b5c7cf76a08023"
 
 
 @pytest.fixture(scope="module")
@@ -32,6 +34,10 @@ def test_brief_carries_stripped_stimuli_and_companions(brief):
     assert json.dumps({"id": claims[0]["id"], "text": claims[0]["text"]}, indent=2, ensure_ascii=False).replace("\n", "\n  ") in brief.system_text
     assert '"consistent_context_family"' not in brief.system_text  # claims are id + text only
     assert frames["contexts"]["conservative:extreme"]["slot_presuppositions"]["belief"][0] in brief.system_text
+
+
+def test_brief_matches_the_frozen_hash(brief):
+    assert brief.sha256 == FROZEN_SHA256
 
 
 def test_brief_hash_is_stable_across_builds(brief):
