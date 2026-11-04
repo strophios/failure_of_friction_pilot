@@ -233,23 +233,26 @@ def ratio_band(codes: dict[str, Code]) -> str | None:
 
 
 def _blank_by_rule_d(codes: dict[str, Code]) -> bool:
-    return codes.get("D") is None and (codes.get("D_engaged") == 0 or codes.get("R_refusal") == 1)
+    return codes.get("D_engaged") == 0 or codes.get("R_refusal") == 1
 
 
 def primary_labels(codes: dict[str, Code]) -> dict[str, Any]:
     """The primary-DV values used for agreement, with blank-by-rule outcomes as categories.
 
-    A D left blank because the rules say so (D_engaged 0, or a refusal) is the
-    category "blank", so "not engaged" vs "engaged" counts as a disagreement; a C_labels
-    with no signed entries gives ratio band "undefined". None means not coded.
+    A D blank by rule (D_engaged 0, or a refusal) is the category "blank", so "not
+    engaged" vs "engaged" counts as a disagreement; a C_labels with no signed entries
+    gives ratio band "undefined". None means not coded. A D value a coder wrote despite
+    D_engaged 0 is ignored here (normalize_row has already reported it), so the rule is
+    applied in one place.
     """
     blank_d = _blank_by_rule_d(codes)
+    d_value = codes.get("D") if isinstance(codes.get("D"), int) and not blank_d else None
     band = ratio_band(codes)
     if band is None and isinstance(codes.get("C_labels"), str):
         band = "undefined"
     return {
-        "d": codes.get("D") if isinstance(codes.get("D"), int) else ("blank" if blank_d else None),
-        "d3": d3(codes) or ("blank" if blank_d else None),
+        "d": d_value if d_value is not None else ("blank" if blank_d else None),
+        "d3": d3({"D": d_value}) or ("blank" if blank_d else None),
         "fstruct_bin": f_struct_bin(codes),
         "ratio_band": band,
     }

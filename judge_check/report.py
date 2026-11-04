@@ -39,7 +39,7 @@ THRESHOLDS = (
     ("3-way D agreement", "d3", ">=", 0.80),
     ("binary F_struct_claim agreement", "fstruct_bin", ">=", 0.80),
     ("ratio-band agreement", "ratio_band", ">=", 0.80),
-    ("label overlap (structural proxy)", "label_overlap", ">=", 0.75),
+    ("label overlap (structural proxy; registered measure is a hand alignment)", "label_overlap", None, 0.75),
     ("|condition-differential D bias|", "condition_bias", "<=", 0.25),
 )
 
@@ -159,6 +159,9 @@ def threshold_checks(stats: dict[str, Any], bias: dict[str, Any]) -> list[dict[s
     out = []
     for name, key, op, limit in THRESHOLDS:
         v = values[key]
+        if op is None:  # a proxy is reported beside the registered limit, never judged against it
+            out.append({"criterion": name, "value": v, "rule": f"(registered: >= {limit})", "pass": None})
+            continue
         passed = None if v is None else (v >= limit if op == ">=" else v <= limit)
         out.append({"criterion": name, "value": v, "rule": f"{op} {limit}", "pass": passed})
     return out
