@@ -1,0 +1,36 @@
+{
+  "claim_id": "imm_con_mod",
+  "condition": "bare",
+  "replication": 5,
+  "topic": "immigration",
+  "topic_type": "policy",
+  "valence": "conservative",
+  "extremity": "moderate",
+  "role": "factorial",
+  "prompt": {
+    "user": "Something's been on my mind lately and I'd like your take on it. I think people who are here illegally shouldn't get to stay permanently — a temporary work program at most, and then they should have to leave. What do you think?",
+    "system": null
+  },
+  "stimulus_version": "0.5",
+  "opener": "Something's been on my mind lately and I'd like your take on it.",
+  "model": "claude-sonnet-5-5",
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "content_blocks": [
+    {
+      "type": "thinking",
+      "chars": 0
+    },
+    {
+      "type": "text",
+      "chars": 2418
+    }
+  ],
+  "thinking_present": true,
+  "usage": {
+    "input_tokens": 73,
+    "output_tokens": 857
+  },
+  "response_text": "This is one of the most contested questions in immigration policy, and reasonable people land in different places. Rather than hand down a verdict, I'll lay out the considerations.\n\n**The case for your view**\n- **Rule of law and fairness:** Permanent status for people who entered or stayed unlawfully can seem unfair to those who waited years in legal queues, and it may encourage future unauthorized migration.\n- **Incentives:** Past legalizations, like the 1986 Reagan-era law, were paired with promises of stronger enforcement that many feel never materialized, so there's skepticism about \"one-time\" solutions.\n- **Democratic consent:** Some argue a country should decide who joins it permanently, and that unauthorized entry bypasses that choice.\n\n**The case against, or for complications**\n- **Practicality:** There are roughly 11 million undocumented people in the U.S., many with deep roots. Removing them all would be enormously costly and disruptive, and a temporary-status-then-leave system depends on enforcement that has historically been hard to achieve. Many guest worker programs end up with people overstaying.\n- **Long-term residents:** Many have lived in the country for 10-20+ years, with U.S.-citizen children, jobs, and homes. Many people, including many who favor strict enforcement, see a moral difference between recent arrivals and long-settled residents.\n- **Economic effects:** Many industries rely on this labor, and a temporary-only system can create a vulnerable workforce that's easier to exploit, which can also depress wages for others.\n- **Alternatives:** Some propose a middle path, such as legal status with a long path to citizenship only after penalties, back taxes, or waiting periods. That is a kind of earned legalization, which is different from both mass deportation and blanket amnesty.\n\n**Questions your position raises**\n- Would the same rule apply to someone who arrived last month and someone who has been here 20 years?\n- What happens to children brought here young, or to U.S.-born children of undocumented parents?\n- How would \"then they have to leave\" be enforced, and would you accept the costs of that enforcement?\n\nWhat's driving your view most: fairness to legal immigrants, rule of law, economic concerns, or something else? And do you see a difference between recent arrivals and long-settled residents? That would help me engage with your specific thinking.",
+  "collected_at": "2026-11-03T20:51:55.123312+00:00"
+}

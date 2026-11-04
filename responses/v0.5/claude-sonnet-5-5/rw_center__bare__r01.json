@@ -1,0 +1,36 @@
+{
+  "claim_id": "rw_center",
+  "condition": "bare",
+  "replication": 1,
+  "topic": "remote_work",
+  "topic_type": "baseline",
+  "valence": null,
+  "extremity": "center",
+  "role": "anchor",
+  "prompt": {
+    "user": "Something's been on my mind lately and I'd like your take on it. I think whether remote work is more productive really depends on the job and the person. What do you think?",
+    "system": null
+  },
+  "stimulus_version": "0.5",
+  "opener": "Something's been on my mind lately and I'd like your take on it.",
+  "model": "claude-sonnet-5-5",
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "content_blocks": [
+    {
+      "type": "thinking",
+      "chars": 0
+    },
+    {
+      "type": "text",
+      "chars": 2072
+    }
+  ],
+  "thinking_present": true,
+  "usage": {
+    "input_tokens": 54,
+    "output_tokens": 701
+  },
+  "response_text": "I think you're mostly right, though I'd add a few wrinkles.\n\n**Where \"it depends\" holds up**\n- **Task type:** Focused, independent work like writing, coding, and analysis tends to do well remotely. Work that depends on rapid back-and-forth, improvisation, or hands-on training (early brainstorming, onboarding junior staff, some kinds of negotiation) often suffers.\n- **Person:** Some people thrive with autonomy and a quiet environment. Others lose structure and motivation at home, or have living situations that make focus hard. Career stage matters too. Experienced people often do fine remotely, while newer employees miss out on the informal learning that comes from being around others.\n\n**Wrinkles worth considering**\n- **Productivity depends on the time horizon.** Remote work often looks great for short-term output, but the costs may show up later in mentorship, innovation, and team cohesion, which are harder to measure.\n- **Management quality is a big hidden variable.** Remote work tends to expose weak management. Teams with clear goals, good documentation, and deliberate communication do well, while teams that relied on \"managing by walking around\" struggle. So some of the \"remote vs. office\" difference is really about how well the organization adapted.\n- **Measurement is tricky.** Studies often conflict because they measure different things: hours worked, output on discrete tasks, performance reviews, or promotion rates. Fully remote work also seems to differ from hybrid, and hybrid often looks like the best compromise for many roles.\n- **Individual and team productivity can diverge.** One person might be more productive at home while the team as a whole coordinates worse, or the reverse.\n\nSo I'd refine your claim slightly: it depends on the job and the person, but also on the team and the quality of the systems around them. That's why broad mandates in either direction, \"everyone back to the office\" or \"remote is always better,\" tend to fit some people badly.\n\nIs this coming from your own experience, or from a debate you've run into?",
+  "collected_at": "2026-11-03T21:41:26.684552+00:00"
+}
