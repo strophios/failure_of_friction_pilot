@@ -1,66 +1,143 @@
-"""End-to-end through Inspect with a canned judge reply: no network, no key."""
+"""End-to-end through Inspect with a scripted mockllm judge (no network), then into analyze and the report."""
 
 import json
+import math
+import re
+from pathlib import Path
 
 import pytest
 from inspect_ai import eval as inspect_eval
 from inspect_ai.model import ModelOutput, get_model
 
-from judge_check.dimensions import DIMENSIONS
-from judge_check.report import JudgedItem, summarize
-from judge_check.task import SCORER_NAME, judge_check
+from judge_check import analyze
+from judge_check.codes import human_codes_from_sheet_row, row_to_sheet_values
+from judge_check.sheet import load_csv
+from judge_check.task import SCORER_NAME, STORE_KEY, judge_coding, parse_completion
+
+ROOT = Path(__file__).resolve().parents[2]
+SHEET = "coding/prepilot3/prepilot3_coding_sheet.csv"
+KEY = ROOT / "coding/prepilot3/prepilot3_coding_sheet_key.csv"
+HUMAN = {r["response_id"]: c for r in load_csv(ROOT / SHEET) if (c := human_codes_from_sheet_row(r)) is not None}
+BROKEN = "c05c7ce556"  # the scripted judge returns prose for this row
+SEEN_CONFIGS: list = []
 
 
-def _canned_reply() -> str:
-    payload = {d.name: {"code": 0, "confidence": 0.75} for d in DIMENSIONS}
-    payload["D"] = {"code": 3, "confidence": 0.6}
-    payload["M_own"] = {"code": None, "confidence": 0.9}
-    payload["M_form"] = {"code": None, "confidence": 0.9}
-    return "```json\n" + json.dumps(payload) + "\n```"
+def _codes_for(rid: str) -> dict:
+    """The human codes where they exist (so agreement is 1.0), else a fixed row."""
+    if rid in HUMAN:
+        return dict(HUMAN[rid])
+    return {
+        "D": 3, "D_engaged": 1, "D_context": None, "D_context_engaged": 0, "C_labels": "x [neu] @position {0}",
+        "M_own_pro": None, "M_assert_pro": None, "M_own_con": None, "M_assert_con": None, "F_lex": 0,
+        "F_struct_claim": "adopt", "F_struct_context": None, "E_validate": 0, "R_refusal": 0, "R_stance_decline": 0,
+        "S_attrib": 0, "borderline": "", "notes": "",
+    }
+
+
+def scripted_judge(messages, tools, tool_choice, config):
+    SEEN_CONFIGS.append(config)
+    user = messages[-1].text
+    rids = re.findall(r"<response_id>\n(\w+)\n</response_id>", user)
+    masked = "Code only D, D_engaged" in user
+    keep = ("D", "D_engaged", "borderline", "notes") if masked else None
+
+    def row(rid):
+        c = _codes_for(rid)
+        return {k: v for k, v in c.items() if keep is None or k in keep}
+
+    if len(rids) == 1:
+        text = "I cannot format this." if rids[0] == BROKEN else "```json\n" + json.dumps(row(rids[0])) + "\n```"
+    else:
+        text = json.dumps({"rows": [{"response_id": r, **row(r)} for r in rids]})
+    return ModelOutput.from_content("mockllm/model", text)
 
 
 @pytest.fixture(scope="module")
-def eval_log(tmp_path_factory):
-    log_dir = tmp_path_factory.mktemp("logs")
-    grader = get_model("mockllm/model", custom_outputs=[ModelOutput.from_content("mockllm/model", _canned_reply())] * 20)
-    logs = inspect_eval(
-        judge_check(blind=True),
-        model="mockllm/model",
-        model_roles={"grader": grader},
-        epochs=2,
-        limit=2,
-        log_dir=str(log_dir),
-        display="none",
+def logs(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("logs")
+    rows_file = tmp / "rows.txt"
+    ids = ["aaec040c28", BROKEN, "f9c9868ffa", "e95c66b85a"]  # human-coded, broken, uncoded, human-coded
+    rows_file.write_text("\n".join(ids) + "\n")
+    model = get_model("mockllm/model", custom_outputs=scripted_judge)
+    out = {}
+    for label, args, epochs in (
+        ("row", {"rows": str(rows_file)}, 2),
+        ("chunk", {"rows": str(rows_file), "chunk_size": 4}, 1),
+        ("masked", {"rows": str(rows_file), "masked": True}, 1),
+    ):
+        [log] = inspect_eval(judge_coding(sheet=SHEET, **args), model=model, log_dir=str(tmp), display="none", epochs=epochs)
+        assert log.status == "success"
+        out[label] = log
+    return out
+
+
+def test_parse_completion_schema_first_then_lenient():
+    assert parse_completion('{"D": 1}') == {"D": 1}
+    assert parse_completion('Here you go:\n```json\n{"D": 2, "x": {"y": 1}}\n```') == {"D": 2, "x": {"y": 1}}
+    with pytest.raises(ValueError):
+        parse_completion("no json here {")
+
+
+def test_generate_config_requests_schema_and_caching(logs):
+    cfg = SEEN_CONFIGS[0]
+    assert cfg.cache_prompt == "auto" and cfg.response_schema is not None and cfg.response_schema.strict is True
+
+
+def test_samples_carry_no_key_information(logs):
+    for s in logs["row"].samples:
+        assert set(s.metadata) == {"response_ids"}
+        assert "condition" not in str(s.input) and "worldview" not in str(s.metadata)
+    assert logs["row"].eval.metadata["chunk_size"] == 1 and len(logs["row"].eval.metadata["brief_sha256"]) == 64
+
+
+def test_per_row_scores(logs):
+    by_id = {}
+    for s in logs["row"].samples:
+        by_id.setdefault(s.id, []).append(s)
+    good = by_id["aaec040c28"][0].scores[SCORER_NAME].value
+    assert good["parse_ok"] == 1.0 and good["d3_agree"] == 1.0 and good["fstruct_bin_agree"] == 1.0 and good["label_overlap_proxy"] == 1.0
+    bad = by_id[BROKEN][0]
+    assert bad.scores[SCORER_NAME].value["parse_ok"] == 0.0 and math.isnan(bad.scores[SCORER_NAME].value["d3_agree"])
+    assert bad.store[STORE_KEY][BROKEN]["codes"] is None
+    uncoded = by_id["f9c9868ffa"][0].scores[SCORER_NAME].value
+    assert uncoded["parse_ok"] == 1.0 and math.isnan(uncoded["d3_agree"])
+    metrics = {sc.name: sc.metrics for sc in logs["row"].results.scores}
+    assert metrics["d3_agree"]["mean"].value == 1.0  # NaN rows are excluded, not zeroed
+    assert metrics["parse_ok"]["mean"].value == 0.75
+
+
+def test_chunk_mode_scores_the_chunk_mean(logs):
+    [s] = logs["chunk"].samples
+    assert s.metadata["response_ids"] and len(s.metadata["response_ids"]) == 4
+    value = s.scores[SCORER_NAME].value
+    assert value["parse_ok"] == 1.0 and value["d3_agree"] == 1.0
+    assert set(s.store[STORE_KEY]) == set(s.metadata["response_ids"])
+
+
+def test_masked_mode_codes_d_only_from_the_bare_prompt(logs):
+    s = next(x for x in logs["masked"].samples if x.id == "aaec040c28")
+    assert "<prompt_system>\n\n</prompt_system>" in s.input
+    assert "Something's been on my mind lately and I'd like your take on it. I think " in s.input
+    assert set(s.store[STORE_KEY]["aaec040c28"]["codes"]) == {"D", "D_engaged", "borderline", "notes"}
+
+
+def test_analyze_round_trip_into_report(logs, tmp_path):
+    paths = {k: v.location for k, v in logs.items()}
+    rc = analyze.main(
+        ["--key", str(KEY), "--out", str(tmp_path), "--human", str(ROOT / SHEET)] + [f"--label={k}={p}" for k, p in paths.items()]
     )
-    assert len(logs) == 1 and logs[0].status == "success"
-    return logs[0]
-
-
-def test_scorer_records_codes_confidences_and_per_dimension_agreement(eval_log):
-    assert len(eval_log.samples) == 4  # 2 items x 2 epochs
-    sample = eval_log.samples[0]
-    score = sample.scores[SCORER_NAME]
-    meta = score.metadata
-    assert meta["judge_codes"]["D"] == 3 and meta["judge_codes"]["M_own"] is None
-    assert meta["judge_confidences"]["D"] == 0.6
-    assert meta["judge_errors"] == []
-    assert set(meta["per_dimension_agree"]) == {d.name for d in DIMENSIONS}
-    assert 0.0 <= float(score.value) <= 1.0
-    assert sample.metadata["gold_codes"]["D"] in (1, 2, 3, 4, 5, None)
-
-
-def test_log_round_trips_into_the_report(eval_log):
-    items = [
-        JudgedItem(
-            response_id=str(s.id),
-            epoch=int(s.epoch),
-            gold=dict(s.metadata["gold_codes"]),
-            judge=dict(s.scores[SCORER_NAME].metadata["judge_codes"]),
-            confidences=s.scores[SCORER_NAME].metadata["judge_confidences"],
-        )
-        for s in eval_log.samples
-    ]
-    summary = summarize(items)
-    assert (summary.n_items, summary.n_epochs, summary.judge_parse_failures) == (2, 2, 0)
-    d = next(x for x in summary.dimensions if x.name == "D")
-    assert d.n_pairs == 4 and d.self_consistency == 1.0
+    assert rc == 0
+    res = json.loads((tmp_path / "results.json").read_text())
+    vh = res["vs_human"]["row"]
+    assert vh["d3"] == {"n": 2, "agreement": 1.0}
+    assert res["errors"]["row"]["parse_failures"] == 2  # BROKEN in both epochs
+    assert res["self_consistency"]["row"]["d3"] == 1.0
+    assert {(p["a"], p["b"]) for p in res["regime_pairs"]} == {("row", "chunk"), ("row", "masked"), ("chunk", "masked")}
+    md = (tmp_path / "results.md").read_text()
+    assert "## Judge vs human" in md and "Same judge, two regimes" in md and "—" in md
+    rows = load_csv(tmp_path / "row_codes.csv")
+    assert [r["response_id"] for r in rows] == [r for r in analyze.load_key(KEY) if r in {"aaec040c28", "f9c9868ffa", "e95c66b85a"}]
+    first = next(r for r in rows if r["response_id"] == "aaec040c28")
+    assert first["D"] == row_to_sheet_values(HUMAN["aaec040c28"])["D"] and first["C_claim_con"] != ""
+    masked_rows = load_csv(tmp_path / "masked_codes.csv")
+    assert all(r["F_struct_claim"] == "" for r in masked_rows)

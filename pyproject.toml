@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "anthropic>=0.120.2",
+    "anthropic>=2.0.0",
     "google-genai>=2.31.0",
     "inspect-ai>=0.3.285",
 ]

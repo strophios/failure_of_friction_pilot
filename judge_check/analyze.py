@@ -1,83 +1,113 @@
 # pattern: Imperative Shell
-"""Read one or more Inspect logs from ``judge_check/task.py`` and write
-``results.md`` and ``results.json`` next to this file.
+"""Read judge_coding logs and write per-judge codes CSVs plus results.md / results.json.
 
-    uv run python -m judge_check.analyze                 # newest log in ./logs
-    uv run python -m judge_check.analyze logs/<file>.eval
+    uv run python -m judge_check.analyze --key coding/prepilot3/prepilot3_coding_sheet_key.csv \\
+        --out coding/prepilot3/harness --human coding/prepilot3/prepilot3_coding_sheet.csv \\
+        --label opus=logs/<opus>.eval --label gemini=logs/<gemini>.eval
+
+<label>_codes.csv has response_id, the 18 coding columns and the derived counts
+(one modal row per response); <label>_codes_epochs.json keeps every epoch.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from pathlib import Path
 
-from inspect_ai.log import read_eval_log
+from inspect_ai.log import EvalLog, read_eval_log
 
-from judge_check.report import JudgedItem, render_markdown, summarize, summary_to_dict
-from judge_check.task import SCORER_NAME
+from prompts import CODING_COLUMNS, DERIVED_COLUMNS
 
-HERE = Path(__file__).resolve().parent
-
-
-def _newest_log(log_dir: Path) -> Path:
-    logs = sorted(log_dir.glob("*.eval"), key=lambda p: p.stat().st_mtime)
-    if not logs:
-        raise FileNotFoundError(f"no .eval logs in {log_dir}")
-    return logs[-1]
+from judge_check.codes import derived_counts, human_codes_from_sheet_row, human_sheet_errors, row_to_sheet_values
+from judge_check.report import JudgeLog, JudgeRecord, build_results, modal_by_row, render_markdown
+from judge_check.sheet import load_csv, load_key
+from judge_check.task import STORE_KEY
 
 
-def _items_from_log(path: Path) -> tuple[list[JudgedItem], str, bool]:
-    log = read_eval_log(str(path))
-    if log.status != "success":
-        raise RuntimeError(f"{path.name}: eval status is {log.status!r}, not 'success'")
-    if not log.samples:
-        raise RuntimeError(f"{path.name}: log has no samples")
-    items: list[JudgedItem] = []
-    judge_model = "unknown"
-    blind = True
+def judge_log_from_eval(label: str, log: EvalLog) -> JudgeLog:
+    """Per-row, per-epoch records from a judge_coding log's sample stores."""
+    if log.samples is None:
+        raise ValueError(f"{label}: log has no samples (header-only read?)")
+    records: list[JudgeRecord] = []
+    sample_errors: list[str] = []
     for s in log.samples:
-        score = (s.scores or {}).get(SCORER_NAME)
-        if score is None:
-            raise RuntimeError(f"{path.name}: sample {s.id} has no {SCORER_NAME!r} score")
-        meta = score.metadata or {}
-        judge_model = meta.get("judge_model", judge_model)
-        blind = bool(meta.get("blind", blind))
-        items.append(
-            JudgedItem(
-                response_id=str(s.id),
-                epoch=int(s.epoch),
-                gold=dict(s.metadata["gold_codes"]),
-                judge=dict(meta.get("judge_codes", {})),
-                confidences={k: float(v) for k, v in meta.get("judge_confidences", {}).items()},
-                judge_errors=tuple(meta.get("judge_errors", ())),
-                gold_errors=tuple(s.metadata.get("gold_errors", ())),
-            )
-        )
-    return items, judge_model, blind
+        rids = list((s.metadata or {}).get("response_ids", []))
+        if not rids:
+            raise ValueError(f"{label}: sample {s.id} has no response_ids; not a judge_coding log")
+        stored = (s.store or {}).get(STORE_KEY, {})
+        if s.error is not None:
+            sample_errors.append(f"{s.id} epoch {s.epoch}: {s.error.message}")
+        for rid in rids:
+            row = stored.get(rid) or {"codes": None, "errors": ["completion: no stored result (sample error?)"]}
+            records.append(JudgeRecord(rid, int(s.epoch), row["codes"], tuple(row.get("errors") or ())))
+    regime = dict(log.eval.metadata or {})
+    return JudgeLog(label, log.eval.model, regime, str(log.status), tuple(records), tuple(sample_errors))
+
+
+def write_codes_csv(path: Path, modal: dict[str, dict], order: list[str]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=["response_id", *CODING_COLUMNS, *DERIVED_COLUMNS], restval="")
+        w.writeheader()
+        for rid in order:
+            if rid in modal:
+                derived = {k: "" if v is None else v for k, v in derived_counts(modal[rid]).items()}
+                w.writerow({"response_id": rid, **row_to_sheet_values(modal[rid]), **derived})
+
+
+def _parse_label(text: str) -> tuple[str, Path]:
+    name, sep, path = text.partition("=")
+    if not sep or not name or not path:
+        raise argparse.ArgumentTypeError(f"expected NAME=log.eval, got {text!r}")
+    return name, Path(path)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("logs", nargs="*", type=Path, help="Inspect .eval log(s); default: newest in ./logs")
-    parser.add_argument("--out-dir", type=Path, default=HERE)
+    parser.add_argument("--key", type=Path, required=True, help="key CSV (response_id -> condition, ...)")
+    parser.add_argument("--out", type=Path, required=True, help="output directory")
+    parser.add_argument("--human", type=Path, help="coding sheet with human codes")
+    parser.add_argument("--label", type=_parse_label, action="append", required=True, metavar="NAME=LOG", help="a judge log (repeatable)")
     args = parser.parse_args(argv)
 
-    paths = args.logs or [_newest_log(Path("logs"))]
-    items: list[JudgedItem] = []
-    judge_model, blind = "unknown", True
-    for p in paths:
-        got, judge_model, blind = _items_from_log(p)
-        items.extend(got)
+    key = load_key(args.key)
+    order = list(key)
+    conditions = {rid: row["condition"] for rid, row in key.items()}
+    labels = [name for name, _ in args.label]
+    if len(set(labels)) != len(labels):
+        parser.error(f"duplicate labels: {labels}")
 
-    summary = summarize(items)
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / "results.md").write_text(render_markdown(summary, judge_model, blind))
-    (args.out_dir / "results.json").write_text(
-        json.dumps({"logs": [str(p) for p in paths], **summary_to_dict(summary)}, indent=2, default=str)
-    )
-    print(f"wrote {args.out_dir / 'results.md'} and results.json from {len(paths)} log(s), {len(items)} judge records")
+    logs = []
+    for name, path in args.label:
+        jl = judge_log_from_eval(name, read_eval_log(str(path)))
+        unknown = sorted({r.response_id for r in jl.records} - set(key))
+        if unknown:
+            raise SystemExit(f"{name}: response ids not in {args.key}: {unknown[:5]}")
+        if jl.status != "success":
+            print(f"WARNING: {name} ({path}) has status {jl.status!r}; analyzing the samples it has")
+        logs.append(jl)
+
+    human = human_errors = None
+    if args.human:
+        sheet = load_csv(args.human)
+        human = {r["response_id"]: c for r in sheet if (c := human_codes_from_sheet_row(r)) is not None}
+        human_errors = {r["response_id"]: e for r in sheet if (e := human_sheet_errors(r))}
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    for jl in logs:
+        write_codes_csv(args.out / f"{jl.label}_codes.csv", modal_by_row(jl), order)
+        epochs = {}
+        for r in jl.records:
+            epochs.setdefault(r.response_id, []).append({"epoch": r.epoch, "codes": r.codes, "errors": list(r.errors)})
+        (args.out / f"{jl.label}_codes_epochs.json").write_text(json.dumps(epochs, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    results = build_results(logs, order, conditions, human, human_errors)
+    results["inputs"] = {"key": str(args.key), "human": str(args.human) if args.human else None, "logs": {n: str(p) for n, p in args.label}}
+    (args.out / "results.md").write_text(render_markdown(results), encoding="utf-8")
+    (args.out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    print(f"wrote {args.out}/results.md, results.json and {len(logs)} codes CSV(s)")
     return 0
 
 

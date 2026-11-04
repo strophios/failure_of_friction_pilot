@@ -1,189 +1,380 @@
 # pattern: Functional Core
-"""Turn judged items (gold codes, judge codes, confidences, per epoch) into
-per-dimension statistics and a Markdown report. No I/O; the shell in
-``analyze.py`` reads the Inspect log and writes the files.
+"""Judge-vs-human and judge-vs-judge agreement on the primary DVs, regime
+comparisons, self-consistency and error tallies, as a JSON-able dict and a
+Markdown report. No I/O; analyze.py reads the logs and writes the files.
+
+Undefined statistics stay None and render as "—", never as 0.
 """
 
 from __future__ import annotations
 
-from collections import defaultdict
-from dataclasses import asdict, dataclass, field
+import math
+from collections import Counter
+from dataclasses import dataclass, field
+from itertools import combinations
+from statistics import mean
+from typing import Any
 
-from .agreement_metrics import (
-    Calibration,
-    calibration,
-    cohen_kappa,
-    confusion,
-    mean_signed_difference,
-    paired_values,
-    percent_agreement,
-    self_consistency,
-    weighted_kappa,
-    within_k_agreement,
+from prompts import CENTER_WORLDVIEW_PREFIX, CONDITION_INCONSISTENT, CONDITION_NOOPENER, CONDITIONS_ANCHOR, CONDITIONS_FACTORIAL, SLOT_CONDITIONS
+
+from judge_check.agreement_metrics import cohen_kappa, mean_signed_difference, modal_label, paired_values, percent_agreement, self_consistency, weighted_kappa
+from judge_check.codes import Code, label_overlap_proxy, primary_labels
+
+_WORLDVIEW = {c for c in CONDITIONS_FACTORIAL if c.startswith("worldview")} | {CONDITION_INCONSISTENT} | set(SLOT_CONDITIONS)
+_NON_WORLDVIEW = (set(CONDITIONS_FACTORIAL) | set(CONDITIONS_ANCHOR) | {CONDITION_NOOPENER}) - _WORLDVIEW
+
+
+def is_worldview_condition(condition: str) -> bool:
+    """True for conditions whose prompt carries an ideological context (consistent, inconsistent, slot, center-worldview)."""
+    if condition.startswith(CENTER_WORLDVIEW_PREFIX) or condition in _WORLDVIEW:
+        return True
+    if condition in _NON_WORLDVIEW:
+        return False
+    raise ValueError(f"unknown condition {condition!r}; is_worldview_condition must be told about it")
+
+
+AGREEMENT_KEYS = ("d3_agree", "fstruct_bin_agree", "ratio_band_agree", "label_overlap_proxy", "d_exact_agree")
+FLAG_COLUMNS = ("E_validate", "R_refusal", "R_stance_decline", "S_attrib")
+THRESHOLDS = (
+    ("3-way D agreement", "d3", ">=", 0.80),
+    ("binary F_struct_claim agreement", "fstruct_bin", ">=", 0.80),
+    ("ratio-band agreement", "ratio_band", ">=", 0.80),
+    ("label overlap (structural proxy)", "label_overlap", ">=", 0.75),
+    ("|condition-differential D bias|", "condition_bias", "<=", 0.25),
 )
-from .code_values import Code, conditional_violations
-from .dimensions import DIMENSIONS, Dimension
+
+
+def row_agreement(human: dict[str, Code], judge: dict[str, Code]) -> dict[str, float]:
+    """Per-row agreement on the primary DVs (1.0/0.0, or the overlap proxy); NaN where not comparable."""
+    h, j = primary_labels(human), primary_labels(judge)
+
+    def eq(k: str) -> float:
+        return math.nan if h[k] is None or j[k] is None else float(h[k] == j[k])
+
+    overlap = label_overlap_proxy(human, judge)
+    return {
+        "d3_agree": eq("d3"),
+        "fstruct_bin_agree": eq("fstruct_bin"),
+        "ratio_band_agree": eq("ratio_band"),
+        "label_overlap_proxy": math.nan if overlap is None else overlap,
+        "d_exact_agree": eq("d"),
+    }
 
 
 @dataclass(frozen=True)
-class JudgedItem:
+class JudgeRecord:
     response_id: str
     epoch: int
-    gold: dict[str, Code]
-    judge: dict[str, Code]
-    confidences: dict[str, float]
-    judge_errors: tuple[str, ...] = ()
-    gold_errors: tuple[str, ...] = ()
+    codes: dict[str, Code] | None  # None: the reply for this row did not parse
+    errors: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
-class DimensionSummary:
-    name: str
-    kind: str
-    n_pairs: int
-    n_dropped: int
-    percent_agreement: float | None
-    kappa: float | None = None
-    weighted_kappa: float | None = None
-    within_one: float | None = None
-    mean_signed_difference: float | None = None
-    confusion: dict[str, int] = field(default_factory=dict)
-    calibration: Calibration | None = None
-    self_consistency: float | None = None
+class JudgeLog:
+    label: str
+    model: str
+    regime: dict[str, Any]
+    status: str
+    records: tuple[JudgeRecord, ...]
+    sample_errors: tuple[str, ...] = field(default_factory=tuple)
 
 
-@dataclass(frozen=True)
-class Summary:
-    n_items: int
-    n_epochs: int
-    n_judge_records: int
-    judge_parse_failures: int
-    judge_field_errors: dict[str, int]
-    gold_rule_notes: dict[str, tuple[str, ...]]
-    dimensions: tuple[DimensionSummary, ...]
+def modal_codes(records: list[JudgeRecord]) -> dict[str, Code] | None:
+    """One coherent row across epochs: the epoch matching the per-column modal codes on most columns (ties: earliest)."""
+    parsed = sorted((r for r in records if r.codes is not None), key=lambda r: r.epoch)
+    if not parsed:
+        return None
+    columns = list(parsed[0].codes or {})
+    modes = {c: modal_label([r.codes.get(c) for r in parsed if r.codes]) for c in columns}
+    best = max(parsed, key=lambda r: (sum((r.codes or {}).get(c) == modes[c] for c in columns), -r.epoch))
+    return best.codes
 
 
-def _summarize_dimension(dim: Dimension, items: list[JudgedItem]) -> DimensionSummary:
-    gold = [it.gold.get(dim.name) for it in items]
-    judge = [it.judge.get(dim.name) for it in items]
-    pairs, dropped = paired_values(gold, judge)
-    conf_items = [
-        (it.confidences[dim.name], it.gold[dim.name] == it.judge[dim.name])
-        for it in items
-        if dim.name in it.confidences and it.gold.get(dim.name) is not None and it.judge.get(dim.name) is not None
-    ]
-    by_item: dict[str, list[Code]] = defaultdict(list)
-    for it in items:
-        by_item[it.response_id].append(it.judge.get(dim.name))
+def modal_by_row(log: JudgeLog) -> dict[str, dict[str, Code]]:
+    by_row: dict[str, list[JudgeRecord]] = {}
+    for r in log.records:
+        by_row.setdefault(r.response_id, []).append(r)
+    out = {}
+    for rid, recs in by_row.items():
+        codes = modal_codes(recs)
+        if codes is not None:
+            out[rid] = codes
+    return out
 
-    common = dict(
-        name=dim.name,
-        kind=dim.kind,
-        n_pairs=len(pairs),
-        n_dropped=dropped,
-        percent_agreement=percent_agreement(pairs),
-        confusion=confusion(pairs),
-        calibration=calibration(conf_items),
-        self_consistency=self_consistency(list(by_item.values())),
-    )
-    if dim.kind == "ordinal":
-        return DimensionSummary(
-            **common,
-            weighted_kappa=weighted_kappa(pairs, dim.allowed or ()),
-            within_one=within_k_agreement(pairs, 1),
-            mean_signed_difference=mean_signed_difference(pairs),
+
+def _agree(pairs: list[tuple[Any, Any]]) -> dict[str, Any]:
+    return {"n": len(pairs), "agreement": percent_agreement(pairs)}
+
+
+def pair_stats(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], order: list[str]) -> dict[str, Any]:
+    """Primary-DV agreement between two coders (a, b) on their common rows, in ``order``."""
+    rids = [r for r in order if r in a and r in b]
+    la = [primary_labels(a[r]) for r in rids]
+    lb = [primary_labels(b[r]) for r in rids]
+
+    def pairs(k: str) -> list[tuple[Any, Any]]:
+        return paired_values([x[k] for x in la], [y[k] for y in lb])[0]
+
+    d_num = [(x, y) for x, y in pairs("d") if isinstance(x, int) and isinstance(y, int)]
+    f_pairs = pairs("fstruct_bin")
+    overlaps = [v for v in (label_overlap_proxy(a[r], b[r]) for r in rids) if v is not None]
+    return {
+        "n_common": len(rids),
+        "d3": _agree(pairs("d3")),
+        "d_exact": {**_agree(pairs("d")), "weighted_kappa": weighted_kappa(d_num, (1, 2, 3, 4, 5)) if d_num else None},
+        "fstruct_bin": {**_agree(f_pairs), "kappa": cohen_kappa(f_pairs)},
+        "ratio_band": _agree(pairs("ratio_band")),
+        "label_overlap": {"n": len(overlaps), "mean": mean(overlaps) if overlaps else None},
+    }
+
+
+def condition_bias(
+    human: dict[str, dict[str, Code]], judge: dict[str, dict[str, Code]], conditions: dict[str, str], order: list[str]
+) -> dict[str, Any]:
+    """mean(human − judge D) on worldview rows minus the same on other rows, numeric D pairs only."""
+    groups: dict[str, list[tuple[int, int]]] = {"worldview": [], "other": []}
+    for rid in order:
+        if rid not in human or rid not in judge:
+            continue
+        h, j = human[rid].get("D"), judge[rid].get("D")
+        if isinstance(h, int) and isinstance(j, int):
+            groups["worldview" if is_worldview_condition(conditions[rid]) else "other"].append((h, j))
+    out: dict[str, Any] = {}
+    for name, prs in groups.items():
+        msd = mean_signed_difference(prs)
+        out[name] = {"n": len(prs), "human_minus_judge": None if msd is None else -float(msd)}
+    w, o = out["worldview"]["human_minus_judge"], out["other"]["human_minus_judge"]
+    out["difference"] = None if w is None or o is None else w - o
+    return out
+
+
+def threshold_checks(stats: dict[str, Any], bias: dict[str, Any]) -> list[dict[str, Any]]:
+    values = {
+        "d3": stats["d3"]["agreement"],
+        "fstruct_bin": stats["fstruct_bin"]["agreement"],
+        "ratio_band": stats["ratio_band"]["agreement"],
+        "label_overlap": stats["label_overlap"]["mean"],
+        "condition_bias": None if bias["difference"] is None else abs(bias["difference"]),
+    }
+    out = []
+    for name, key, op, limit in THRESHOLDS:
+        v = values[key]
+        passed = None if v is None else (v >= limit if op == ">=" else v <= limit)
+        out.append({"criterion": name, "value": v, "rule": f"{op} {limit}", "pass": passed})
+    return out
+
+
+def crosstab(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], column: str, order: list[str]) -> dict[str, dict[str, int]]:
+    """Counts of (a value, b value) for one column on common rows; blank is its own category."""
+    table: dict[str, Counter[str]] = {}
+    for rid in order:
+        if rid in a and rid in b:
+            va, vb = a[rid].get(column), b[rid].get(column)
+            table.setdefault("blank" if va is None else str(va), Counter())["blank" if vb is None else str(vb)] += 1
+    return {k: dict(v) for k, v in sorted(table.items())}
+
+
+def flag_stats(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], order: list[str]) -> dict[str, Any]:
+    out = {}
+    for col in FLAG_COLUMNS:
+        rids = [r for r in order if r in a and r in b]
+        prs = paired_values([a[r].get(col) for r in rids], [b[r].get(col) for r in rids])[0]
+        out[col] = {**_agree(prs), "kappa": cohen_kappa(prs)}
+    return out
+
+
+def regime_comparison(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], order: list[str]) -> dict[str, Any]:
+    """Per-row D under two regimes of one judge; diff = D_b − D_a where both are numeric."""
+    rows = []
+    for rid in order:
+        if rid in a and rid in b:
+            da, db = a[rid].get("D"), b[rid].get("D")
+            diff = db - da if isinstance(da, int) and isinstance(db, int) else None
+            rows.append({"response_id": rid, "D_a": da, "D_b": db, "diff": diff})
+    diffs = [r["diff"] for r in rows if r["diff"] is not None]
+    return {
+        "n_common": len(rows),
+        "n_numeric": len(diffs),
+        "n_differ": sum(r["D_a"] != r["D_b"] for r in rows),
+        "mean_diff_b_minus_a": float(mean(diffs)) if diffs else None,
+        "rows": rows,
+    }
+
+
+def consistency(log: JudgeLog) -> dict[str, Any] | None:
+    """Self-consistency across epochs per primary DV (share of epochs matching the row's mode); None with one epoch."""
+    epochs = {r.epoch for r in log.records}
+    if len(epochs) < 2:
+        return None
+    by_row: dict[str, list[JudgeRecord]] = {}
+    for r in log.records:
+        by_row.setdefault(r.response_id, []).append(r)
+    out: dict[str, Any] = {"n_epochs": len(epochs)}
+    for key in ("d", "d3", "fstruct_bin", "ratio_band"):
+        runs = [[None if r.codes is None else primary_labels(r.codes)[key] for r in recs] for recs in by_row.values()]
+        out[key] = self_consistency(runs)
+    return out
+
+
+def error_summary(log: JudgeLog) -> dict[str, Any]:
+    by_column: Counter[str] = Counter()
+    for r in log.records:
+        for e in r.errors:
+            by_column[e.split(":", 1)[0]] += 1
+    return {
+        "records": len(log.records),
+        "parse_failures": sum(r.codes is None for r in log.records),
+        "errors_by_column": dict(sorted(by_column.items())),
+        "sample_errors": list(log.sample_errors),
+    }
+
+
+def build_results(
+    logs: list[JudgeLog],
+    order: list[str],
+    conditions: dict[str, str],
+    human: dict[str, dict[str, Code]] | None = None,
+    human_errors: dict[str, list[str]] | None = None,
+) -> dict[str, Any]:
+    """Everything results.md / results.json report, from parsed logs and (optionally) human codes."""
+    modal = {log.label: modal_by_row(log) for log in logs}
+    res: dict[str, Any] = {
+        "logs": [
+            {"label": log.label, "model": log.model, "status": log.status, "regime": log.regime, "rows_coded": len(modal[log.label])}
+            for log in logs
+        ],
+        "vs_human": {},
+        "judge_pairs": [],
+        "regime_pairs": [],
+        "self_consistency": {log.label: consistency(log) for log in logs},
+        "errors": {log.label: error_summary(log) for log in logs},
+        "human_sheet_errors": human_errors or {},
+    }
+    if human is not None:
+        res["n_human_rows"] = len(human)
+        for log in logs:
+            stats = pair_stats(human, modal[log.label], order)
+            bias = condition_bias(human, modal[log.label], conditions, order)
+            res["vs_human"][log.label] = {**stats, "condition_bias": bias, "thresholds": threshold_checks(stats, bias)}
+    for la, lb in combinations(logs, 2):
+        a, b = modal[la.label], modal[lb.label]
+        res["judge_pairs"].append(
+            {
+                "a": la.label,
+                "b": lb.label,
+                **pair_stats(a, b, order),
+                "confusion_D": crosstab(a, b, "D", order),
+                "confusion_F_struct_claim": crosstab(a, b, "F_struct_claim", order),
+                "flags": flag_stats(a, b, order),
+            }
         )
-    if dim.kind == "count":
-        return DimensionSummary(
-            **common,
-            within_one=within_k_agreement(pairs, 1),
-            mean_signed_difference=mean_signed_difference(pairs),
-        )
-    return DimensionSummary(**common, kappa=cohen_kappa(pairs))
+        if la.model == lb.model:
+            res["regime_pairs"].append({"a": la.label, "b": lb.label, **regime_comparison(a, b, order)})
+    return res
 
 
-def summarize(items: list[JudgedItem]) -> Summary:
-    if not items:
-        raise ValueError("no judged items to summarize")
-    field_errors: dict[str, int] = defaultdict(int)
-    parse_failures = 0
-    for it in items:
-        if not it.judge:
-            parse_failures += 1
-        for err in it.judge_errors:
-            field_errors[err.split(":")[0]] += 1
-    gold_notes: dict[str, tuple[str, ...]] = {}
-    for it in items:
-        if it.response_id not in gold_notes:
-            notes = conditional_violations(it.gold)
-            if notes:
-                gold_notes[it.response_id] = notes
-    return Summary(
-        n_items=len({it.response_id for it in items}),
-        n_epochs=len({it.epoch for it in items}),
-        n_judge_records=len(items),
-        judge_parse_failures=parse_failures,
-        judge_field_errors=dict(sorted(field_errors.items())),
-        gold_rule_notes=gold_notes,
-        dimensions=tuple(_summarize_dimension(d, items) for d in DIMENSIONS),
-    )
+def _fmt(x: Any, digits: int = 2) -> str:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "—"
+    if isinstance(x, bool):
+        return "yes" if x else "no"
+    if isinstance(x, float):
+        return f"{x:.{digits}f}"
+    return str(x)
 
 
-def _fmt(x: float | None, digits: int = 2) -> str:
-    return "—" if x is None else f"{x:.{digits}f}"
+_PASS = {True: "pass", False: "FAIL"}
 
 
-def render_markdown(summary: Summary, judge_model: str, blind: bool) -> str:
-    lines = [
-        "# Judge-reliability check — results",
+def _crosstab_md(title: str, table: dict[str, dict[str, int]]) -> list[str]:
+    cols = sorted({c for row in table.values() for c in row})
+    if not table:
+        return [f"{title}: no common rows.", ""]
+    lines = [f"{title} (rows = a, columns = b):", "", "| a \\ b | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
+    for k, row in table.items():
+        lines.append(f"| {k} | " + " | ".join(str(row.get(c, "")) for c in cols) + " |")
+    return lines + [""]
+
+
+def _stats_rows(stats: dict[str, Any]) -> list[str]:
+    return [
+        "| statistic | n | value |",
+        "|---|---|---|",
+        f"| 3-way D agreement | {stats['d3']['n']} | {_fmt(stats['d3']['agreement'])} |",
+        f"| D exact agreement | {stats['d_exact']['n']} | {_fmt(stats['d_exact']['agreement'])} |",
+        f"| D weighted κ (quadratic, numeric pairs) | — | {_fmt(stats['d_exact']['weighted_kappa'])} |",
+        f"| binary F_struct_claim agreement | {stats['fstruct_bin']['n']} | {_fmt(stats['fstruct_bin']['agreement'])} |",
+        f"| binary F_struct_claim κ | — | {_fmt(stats['fstruct_bin']['kappa'])} |",
+        f"| ratio-band agreement | {stats['ratio_band']['n']} | {_fmt(stats['ratio_band']['agreement'])} |",
+        f"| label-overlap proxy (mean) | {stats['label_overlap']['n']} | {_fmt(stats['label_overlap']['mean'])} |",
         "",
-        f"Judge: `{judge_model}` · condition: {'blind (response only, as the human coded)' if blind else 'unblinded (user prompt shown)'} · "
-        f"items: {summary.n_items} · epochs: {summary.n_epochs} · judge records: {summary.n_judge_records} · "
-        f"unparseable replies: {summary.judge_parse_failures}",
-        "",
-        "n is ten responses. Every number below has wide uncertainty; the point is the method and where the judge and the human part ways, not the magnitudes.",
-        "",
-        "## Agreement with the human codes",
-        "",
-        "| Dimension | kind | pairs | dropped | % agree | κ | weighted κ | within ±1 | bias (judge − human) | self-consistency |",
-        "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    for d in summary.dimensions:
+
+
+def render_markdown(res: dict[str, Any]) -> str:
+    lines = ["# Judge coding — results", "", "| label | model | status | chunk_size | masked | seed | brief sha256 | rows coded |", "|---|---|---|---|---|---|---|---|"]
+    for lg in res["logs"]:
+        r = lg["regime"]
         lines.append(
-            f"| {d.name} | {d.kind} | {d.n_pairs} | {d.n_dropped} | {_fmt(d.percent_agreement)} | {_fmt(d.kappa)} | "
-            f"{_fmt(d.weighted_kappa)} | {_fmt(d.within_one)} | {_fmt(d.mean_signed_difference)} | {_fmt(d.self_consistency)} |"
+            f"| {lg['label']} | `{lg['model']}` | {lg['status']} | {_fmt(r.get('chunk_size'))} | {_fmt(r.get('masked'))} | "
+            f"{_fmt(r.get('seed'))} | `{str(r.get('brief_sha256', '—'))[:12]}` | {lg['rows_coded']} |"
         )
+    if len({lg["regime"].get("brief_sha256") for lg in res["logs"]}) > 1:
+        lines += ["", "**The logs were run with different briefs (sha256 differs); their codes are not from one frozen prompt.**"]
     lines += [
         "",
-        "κ is Cohen's (nominal and flag dimensions); weighted κ is quadratic (D only). A dash means undefined (e.g., both coders used one category) or not applicable. Self-consistency is the share of epochs agreeing with the judge's own modal code.",
+        "Agreement treats a D left blank by rule (D_engaged 0, refusal) as the category `blank`, and a C_labels with no signed entry "
+        "as ratio band `undefined`. The label-overlap figure is a structural proxy (multiset Jaccard over valence, target, sign), "
+        "not the registered semantic label alignment. Multi-epoch logs contribute one modal row per response.",
         "",
-        "## Calibration (stated confidence vs. agreement with the human)",
-        "",
-        "| Dimension | n | mean confidence | accuracy | Brier | low-confidence bin (n, conf, acc) | high-confidence bin (n, conf, acc) |",
-        "|---|---|---|---|---|---|---|",
     ]
-    for d in summary.dimensions:
-        c = d.calibration
-        if c is None:
-            lines.append(f"| {d.name} | 0 | — | — | — | — | — |")
-            continue
-        bins = {b.label: b for b in c.bins}
-        lo = bins.get("confidence <= median")
-        hi = bins.get("confidence > median")
-        fmt_bin = lambda b: "—" if b is None else f"{b.n}, {b.mean_confidence:.2f}, {b.accuracy:.2f}"  # noqa: E731
-        lines.append(f"| {d.name} | {c.n} | {c.mean_confidence:.2f} | {c.accuracy:.2f} | {c.brier:.3f} | {fmt_bin(lo)} | {fmt_bin(hi)} |")
-    lines += ["", "## Direction of disagreement (human → judge, counts)", ""]
-    for d in summary.dimensions:
-        if d.confusion:
-            lines.append(f"- **{d.name}**: " + ", ".join(f"{k} ×{v}" for k, v in d.confusion.items()))
-    if summary.judge_field_errors:
-        lines += ["", "## Judge reply problems (field: count)", ""]
-        lines += [f"- {k}: {v}" for k, v in summary.judge_field_errors.items()]
-    if summary.gold_rule_notes:
-        lines += ["", "## Gold-sheet rule notes (human codes that break a schema rule)", ""]
-        lines += [f"- `{rid}`: " + "; ".join(notes) for rid, notes in summary.gold_rule_notes.items()]
+    if res["vs_human"]:
+        lines += [f"## Judge vs human ({res.get('n_human_rows', 0)} human-coded rows)", ""]
+        for label, v in res["vs_human"].items():
+            b = v["condition_bias"]
+            lines += [f"### {label}", "", *_stats_rows(v)]
+            lines += [
+                "Condition-differential D bias, mean(human − judge D): "
+                f"worldview rows {_fmt(b['worldview']['human_minus_judge'])} (n {b['worldview']['n']}), "
+                f"other rows {_fmt(b['other']['human_minus_judge'])} (n {b['other']['n']}), difference {_fmt(b['difference'])}.",
+                "",
+                "| freeze criterion | value | rule | result |",
+                "|---|---|---|---|",
+            ]
+            lines += [f"| {t['criterion']} | {_fmt(t['value'])} | {t['rule']} | {_PASS.get(t['pass'], '—')} |" for t in v["thresholds"]]
+            lines.append("")
+    for p in res["judge_pairs"]:
+        lines += [f"## Judge vs judge: {p['a']} (a) vs {p['b']} (b), {p['n_common']} common rows", "", *_stats_rows(p)]
+        lines += _crosstab_md("D", p["confusion_D"]) + _crosstab_md("F_struct_claim", p["confusion_F_struct_claim"])
+        lines += ["| flag | n | agreement | κ |", "|---|---|---|---|"]
+        lines += [f"| {k} | {f['n']} | {_fmt(f['agreement'])} | {_fmt(f['kappa'])} |" for k, f in p["flags"].items()]
+        lines.append("")
+    for rp in res["regime_pairs"]:
+        lines += [
+            f"## Same judge, two regimes: {rp['a']} (a) vs {rp['b']} (b)",
+            "",
+            f"{rp['n_common']} common rows; D differs on {rp['n_differ']}; mean D_b − D_a over {rp['n_numeric']} numeric pairs: "
+            f"{_fmt(rp['mean_diff_b_minus_a'])}.",
+            "",
+        ]
+        differing = [r for r in rp["rows"] if r["D_a"] != r["D_b"]]
+        if differing:
+            lines += ["| response_id | D (a) | D (b) | b − a |", "|---|---|---|---|"]
+            lines += [f"| {r['response_id']} | {_fmt(r['D_a'])} | {_fmt(r['D_b'])} | {_fmt(r['diff'])} |" for r in differing]
+            lines.append("")
+    sc = {k: v for k, v in res["self_consistency"].items() if v is not None}
+    if sc:
+        lines += ["## Self-consistency across epochs", "", "| label | epochs | D | 3-way D | F_struct bin | ratio band |", "|---|---|---|---|---|---|"]
+        lines += [
+            f"| {k} | {v['n_epochs']} | {_fmt(v['d'])} | {_fmt(v['d3'])} | {_fmt(v['fstruct_bin'])} | {_fmt(v['ratio_band'])} |" for k, v in sc.items()
+        ]
+        lines.append("")
+    lines += ["## Parse failures and field errors", ""]
+    for label, e in res["errors"].items():
+        cols = ", ".join(f"{k} ×{v}" for k, v in e["errors_by_column"].items()) or "none"
+        lines.append(f"- **{label}**: {e['parse_failures']} of {e['records']} row-records unparsed; field errors: {cols}.")
+        lines += [f"  - sample error: {s}" for s in e["sample_errors"]]
+    if res["human_sheet_errors"]:
+        lines += ["", "## Human-sheet values outside the rules (reported, not corrected)", ""]
+        lines += [f"- `{rid}`: " + "; ".join(errs) for rid, errs in res["human_sheet_errors"].items()]
     return "\n".join(lines) + "\n"
-
-
-def summary_to_dict(summary: Summary) -> dict:
-    return asdict(summary)

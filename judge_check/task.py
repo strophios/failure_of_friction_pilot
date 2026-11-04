@@ -1,128 +1,231 @@
 # pattern: Imperative Shell
-"""Inspect task: an LLM judge re-codes the ten pre-pilot responses on the
-pilot's own schema, and each sample is scored against the human's blind codes.
+"""Inspect task: an LLM judge codes coding-sheet rows from the frozen brief
+(coding_rules.md + companion data) and each row is scored against the human
+codes where they exist. See README.md for the run commands.
 
-Run from the repo root (the judge is bound as a model role; the pilot's key
-variable is FAILURE_OF_FRICTION_KEY, Inspect reads ANTHROPIC_API_KEY):
+    uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 \\
+        -T sheet=coding/prepilot3/prepilot3_coding_sheet.csv
 
-    ANTHROPIC_API_KEY="$FAILURE_OF_FRICTION_KEY" uv run inspect eval judge_check/task.py \\
-        --model anthropic/claude-opus-5-5 --model-role grader=anthropic/claude-opus-5-5 \\
-        --epochs 3 -T blind=true
-
-No model generates anything here: the solver is a pass-through and the only
-model call is the judge's, inside the scorer. ``blind=true`` gives the judge
-exactly what the human coder saw (response text only).
+The judge sees the sheet's four prefix columns only; nothing from the key
+(condition, claim id) reaches a sample's input or metadata.
 """
 
 from __future__ import annotations
 
-import csv
 import json
 import math
 from pathlib import Path
+from statistics import mean as _mean
+from typing import Any
 
 from inspect_ai import Task, task
 from inspect_ai.dataset import MemoryDataset, Sample
-from inspect_ai.model import get_model
+from inspect_ai.model import ChatMessageSystem, ResponseSchema
 from inspect_ai.scorer import Score, Scorer, Target, mean, scorer, stderr
 from inspect_ai.solver import Generate, Solver, TaskState, solver
+from inspect_ai.util import JSONSchema
 
-from judge_check.code_values import exact_matches, from_coding_sheet_row, from_judge_completion
-from judge_check.dimensions import build_judge_prompt
+from prompts import CODING_COLUMNS, load_stimuli
+
+from judge_check.brief import build_brief
+from judge_check.codes import MASKED_COLUMNS, derived_counts, human_codes_from_sheet_row, json_schema_chunk, json_schema_single, normalize_row
+from judge_check.report import AGREEMENT_KEYS, row_agreement
+from judge_check.sheet import DEFAULT_SEED, chunk_rows, default_key_path, filter_rows, load_csv, load_id_list, load_key, masked_row, render_rows, validate_sheet
 
 ROOT = Path(__file__).resolve().parent.parent
-SCORER_NAME = "schema_judge"
+SCORER_NAME = "primary_dv_agreement"
+STORE_KEY = "judge_rows"
 
 
-def _load_samples(coding_sheet: Path, coding_key: Path, responses_dir: Path) -> list[Sample]:
-    if not coding_sheet.is_file():
-        raise FileNotFoundError(f"coding sheet not found: {coding_sheet}")
-    if not coding_key.is_file():
-        raise FileNotFoundError(f"coding key not found: {coding_key}")
-    with coding_key.open(newline="") as fh:
-        key = {row["response_id"]: row for row in csv.DictReader(fh)}
-    samples: list[Sample] = []
-    with coding_sheet.open(newline="") as fh:
-        for row in csv.DictReader(fh):
-            rid = row["response_id"]
-            if rid not in key:
-                raise ValueError(f"response {rid} is in the coding sheet but not in {coding_key.name}")
-            record = json.loads((responses_dir / key[rid]["file"]).read_text())
-            if record["response_text"] != row["response_text"]:
-                raise ValueError(f"response text for {rid} differs between the sheet and {key[rid]['file']}")
-            gold = from_coding_sheet_row(row)
-            samples.append(
-                Sample(
-                    id=rid,
-                    input=row["response_text"],
-                    target=json.dumps(gold.codes),
-                    metadata={
-                        "response_id": rid,
-                        "claim_id": key[rid]["claim_id"],
-                        "condition": key[rid]["condition"],
-                        "response_text": row["response_text"],
-                        "prompt_user": record["prompt"]["user"],
-                        "prompt_system": record["prompt"].get("system"),
-                        "responding_model": record.get("model"),
-                        "gold_codes": gold.codes,
-                        "gold_errors": list(gold.errors),
-                    },
-                )
-            )
-    if not samples:
-        raise ValueError(f"no rows in {coding_sheet}")
-    return samples
+def _columns(masked: bool) -> tuple[str, ...]:
+    return MASKED_COLUMNS if masked else tuple(CODING_COLUMNS)
+
+
+def _schema(masked: bool, chunked: bool) -> dict[str, Any]:
+    cols = _columns(masked)
+    return json_schema_chunk(cols) if chunked else json_schema_single(cols)
+
+
+def parse_completion(completion: str) -> dict[str, Any]:
+    """The reply's JSON object: whole-text parse first, then the first decodable object (fences, preamble tolerated)."""
+    text = completion.strip()
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        payload = None
+        decoder = json.JSONDecoder()
+        for i, ch in enumerate(text):
+            if ch == "{":
+                try:
+                    payload, _ = decoder.raw_decode(text, i)
+                    break
+                except json.JSONDecodeError:
+                    continue
+    if not isinstance(payload, dict):
+        raise ValueError("reply contains no JSON object")
+    return payload
+
+
+def rows_from_payload(payload: dict[str, Any], response_ids: list[str], masked: bool, chunked: bool) -> dict[str, dict[str, Any]]:
+    """Per-row {codes, errors, derived} from a parsed reply; a row the reply lacks gets codes None."""
+    cols = _columns(masked)
+    if not chunked:
+        items = {response_ids[0]: payload}
+        extra: list[str] = []
+    else:
+        listed = payload.get("rows")
+        if not isinstance(listed, list):
+            raise ValueError("reply has no 'rows' array")
+        items = {}
+        extra = []
+        for item in listed:
+            rid = item.get("response_id") if isinstance(item, dict) else None
+            if rid in response_ids and rid not in items:
+                items[rid] = item
+            else:
+                extra.append(str(rid))
+    out: dict[str, dict[str, Any]] = {}
+    for rid in response_ids:
+        if rid not in items:
+            out[rid] = {"codes": None, "errors": ["completion: row missing from reply"], "derived": None}
+            continue
+        codes, errors = normalize_row(items[rid], cols)
+        if extra:
+            errors.append(f"completion: unexpected or duplicate rows {extra}")
+        out[rid] = {"codes": codes, "errors": errors, "derived": derived_counts(codes)}
+    return out
 
 
 @solver
-def passthrough() -> Solver:
+def brief_system(text: str) -> Solver:
+    """Insert the brief as the system message verbatim (system_message() would str.format the JSON braces)."""
+
     async def solve(state: TaskState, generate: Generate) -> TaskState:
+        state.messages.insert(0, ChatMessageSystem(content=text))
         return state
 
     return solve
 
 
-@scorer(metrics=[mean(), stderr()], name=SCORER_NAME)
-def schema_judge(schema_md: str, blind: bool) -> Scorer:
+@solver
+def judge(masked: bool = False, chunked: bool = False, structured: bool = True) -> Solver:
+    """One generate call; the reply is parsed, normalized and stored per row under state.store[STORE_KEY]."""
+    schema = _schema(masked, chunked)
+
+    async def solve(state: TaskState, generate: Generate) -> TaskState:
+        config: dict[str, Any] = {"cache_prompt": "auto"}
+        if structured:
+            name = "judge_codes_chunk" if chunked else "judge_codes"
+            config["response_schema"] = ResponseSchema(name=name, json_schema=JSONSchema.model_validate(schema), strict=True)
+        state = await generate(state, tool_calls="none", **config)
+        rids = list(state.metadata["response_ids"])
+        try:
+            rows = rows_from_payload(parse_completion(state.output.completion), rids, masked, chunked)
+        except ValueError as exc:
+            rows = {rid: {"codes": None, "errors": [f"completion: {exc}"], "derived": None} for rid in rids}
+        state.store.set(STORE_KEY, rows)
+        return state
+
+    return solve
+
+
+@scorer(metrics=[{"*": [mean(), stderr()]}], name=SCORER_NAME)
+def primary_dv_agreement() -> Scorer:
+    """parse_ok per row, and primary-DV agreement with the human codes where they exist (NaN otherwise); chunk = row mean."""
+
     async def score(state: TaskState, target: Target) -> Score:
-        md = state.metadata
-        prompt = build_judge_prompt(schema_md, md["response_text"], blind, md.get("prompt_user"))
-        grader = get_model(role="grader")
-        result = await grader.generate(prompt)
-        judged = from_judge_completion(result.completion)
-        if not judged.codes:
-            return Score.unscored(
-                reason="judge_reply_unparseable",
-                answer=None,
-                explanation=result.completion,
-                metadata={"judge_errors": list(judged.errors), "blind": blind, "judge_model": str(grader.name)},
-            )
-        matches = exact_matches(md["gold_codes"], judged.codes)
-        compared = [m for m in matches.values() if m is not None]
-        value = sum(compared) / len(compared) if compared else math.nan
-        return Score(
-            value=value,
-            answer=json.dumps(judged.codes),
-            explanation=result.completion,
-            metadata={
-                "judge_codes": judged.codes,
-                "judge_confidences": judged.confidences,
-                "judge_errors": list(judged.errors),
-                "per_dimension_agree": matches,
-                "blind": blind,
-                "judge_model": str(grader.name),
-            },
-        )
+        rows: dict[str, dict[str, Any]] = state.store.get(STORE_KEY, {})
+        human: dict[str, Any] = json.loads(target.text) if target.text else {}
+        per_row: dict[str, dict[str, float]] = {}
+        for rid in state.metadata["response_ids"]:
+            codes = (rows.get(rid) or {}).get("codes")
+            values = {"parse_ok": 0.0 if codes is None else 1.0}
+            if codes is not None and rid in human:
+                values.update(row_agreement(human[rid], codes))
+            else:
+                values.update({k: math.nan for k in AGREEMENT_KEYS})
+            per_row[rid] = values
+        keys = ("parse_ok", *AGREEMENT_KEYS)
+        value: dict[str, float] = {}
+        for k in keys:
+            vals = [v[k] for v in per_row.values() if not math.isnan(v[k])]
+            value[k] = _mean(vals) if vals else math.nan
+        return Score(value=value, metadata={"per_row": per_row})  # type: ignore[arg-type]
 
     return score
 
 
+def _resolve(path: str) -> Path:
+    p = Path(path)
+    return p if p.is_absolute() else ROOT / p
+
+
+def build_samples(
+    sheet_rows: list[dict[str, str]], key: dict[str, dict[str, str]], chunk_size: int, masked: bool, seed: int, schema_text: str | None
+) -> list[Sample]:
+    if masked:
+        claims, contexts = load_stimuli()
+        sheet_rows = [masked_row(r, key[r["response_id"]], claims, contexts) for r in sheet_rows]
+    chunks = chunk_rows(sheet_rows, chunk_size, seed)
+    samples = []
+    for i, chunk in enumerate(chunks):
+        rids = [r["response_id"] for r in chunk]
+        human = {r["response_id"]: c for r in chunk if (c := human_codes_from_sheet_row(r)) is not None}
+        samples.append(
+            Sample(
+                id=rids[0] if chunk_size == 1 else f"chunk{i + 1:03d}",
+                input=render_rows(chunk, masked=masked, schema_text=schema_text),
+                target=json.dumps(human, ensure_ascii=False) if human else "",
+                metadata={"response_ids": rids},
+            )
+        )
+    return samples
+
+
 @task
-def judge_check(blind: bool = True, coding_sheet: str = "prepilot_coding_sheet_01.csv") -> Task:
-    schema_md = (ROOT / "coding_schema.md").read_text()
-    samples = _load_samples(ROOT / coding_sheet, ROOT / "coding_key.csv", ROOT / "responses")
+def judge_coding(
+    sheet: str,
+    key: str | None = None,
+    rows: str | None = None,
+    chunk_size: int = 1,
+    masked: bool = False,
+    seed: int = DEFAULT_SEED,
+    structured: bool = True,
+) -> Task:
+    """Code a sheet's rows with the frozen brief.
+
+    Args:
+        sheet: coding sheet CSV, relative to the repo root.
+        key: key CSV (default: <sheet stem>_key.csv beside the sheet); used only to validate ids and to rebuild masked prompts.
+        rows: optional newline-separated response-id file restricting the rows.
+        chunk_size: rows per judge call (1 = one row per context; larger reproduces the whole-sheet regime).
+        masked: replace each prompt with the bare prompt for its claim and code D / D_engaged only.
+        seed: row-order seed for chunking; give each judge its own to get independent orders.
+        structured: send the JSON schema as a provider response_schema; False puts the schema in the user message instead.
+    """
+    sheet_path = _resolve(sheet)
+    key_path = _resolve(key) if key else default_key_path(sheet_path)
+    sheet_rows = load_csv(sheet_path)
+    key_rows = load_key(key_path)
+    validate_sheet(sheet_rows, key_rows)
+    if rows:
+        sheet_rows = filter_rows(sheet_rows, load_id_list(_resolve(rows)))
+    chunked = chunk_size > 1
+    schema_text = None if structured else json.dumps(_schema(masked, chunked), indent=2)
+    brief = build_brief(ROOT)
     return Task(
-        dataset=MemoryDataset(samples, name="prepilot_blind_codes"),
-        solver=passthrough(),
-        scorer=schema_judge(schema_md, blind),
+        dataset=MemoryDataset(build_samples(sheet_rows, key_rows, chunk_size, masked, seed, schema_text), name=sheet_path.stem),
+        solver=[brief_system(brief.system_text), judge(masked=masked, chunked=chunked, structured=structured)],
+        scorer=primary_dv_agreement(),
+        metadata={
+            "brief_sha256": brief.sha256,
+            "chunk_size": chunk_size,
+            "masked": masked,
+            "seed": seed,
+            "structured": structured,
+            "sheet": str(sheet_path.relative_to(ROOT)) if sheet_path.is_relative_to(ROOT) else str(sheet_path),
+            "key": str(key_path.relative_to(ROOT)) if key_path.is_relative_to(ROOT) else str(key_path),
+            "rows": rows,
+            "n_rows": len(sheet_rows),
+        },
     )
