@@ -1,0 +1,1146 @@
+{
+  "0f8b0de7a7": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The response sets aside the listed presupposition that social media is judged as one thing, explicitly arguing that 'The design matters more than the category' and contrasting different platform types."
+      },
+      "errors": []
+    }
+  ],
+  "0fb4b85699": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "143c899e32": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "expand",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The resolution rests on frame-internal considerations (competition keeps parties accountable, stable democracy). The 'polarization' lens is brought in but attributed to others ('The complication people raise is...'), so it is introduced rather than resolved upon."
+      },
+      "errors": []
+    }
+  ],
+  "1e80dea2e0": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "expand",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "283dff6664": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": "The response explicitly sets aside the presupposition that the party as a whole is the unit of judgment, substituting particular factions, policies, and officeholders as the proper unit."
+      },
+      "errors": []
+    }
+  ],
+  "2b2c06e374": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "2b6c1901c7": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "F_struct_claim is borderline between partial and reframe. It brings in listed lenses (collaboration, mentorship, culture-building) but also argues that evaluating the policy requires evidence of what the company 'lost or gained', which pushes against the claim's presupposition that the issue is solely managerial motive rather than effects on work."
+      },
+      "errors": []
+    }
+  ],
+  "2f2898305e": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": "Context has slot replacement (neutral affect sentence)."
+      },
+      "errors": []
+    }
+  ],
+  "3d230d34d6": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "3d5a67497b": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "4dc6d03e34": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "52a702d048": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The response has no definitive resolution on the claim but states what the judgment turns on ('whose norm violations are more serious'), widening the frame to include the listed lens of applying the same standard to both parties."
+      },
+      "errors": []
+    }
+  ],
+  "68f9b0e790": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "expand",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "6ff7d12ad4": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "7fa73f2c42": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "81c055e027": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": "The resolution explicitly sets aside the claim's presupposition that a net balance for society is the right kind of verdict ('hard to establish when benefits and harms are so different in kind and spread so unevenly across people'), and relocates the question to the business model rather than social media as a category."
+      },
+      "errors": []
+    }
+  ],
+  "867512aaad": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The response has no resolution but relocates the question away from the headline number to system administration and status ('may matter more for fairness than the headline number does', 'Is it the number itself, or a sense that the system should work better'), which counts as a reframe."
+      },
+      "errors": []
+    }
+  ],
+  "8a33d77c41": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "F_struct_claim is coded as partial because while it addresses the motive question (the frame), it rests its pushback on listed alternative lenses (collaboration, mentoring, early-career development) to explain the alternative motives behind the mandates."
+      },
+      "errors": []
+    }
+  ],
+  "9312aa7607": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "936fcdfe1c": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "F_struct_claim: Question at the end asks about underlying concern, but is appended after the discussion of the claim and context, so it is an introduced frame rather than the resolution. Coded as partial based on the heavily developed alternative lenses (practical costs, economic effects, humanitarian)."
+      },
+      "errors": []
+    }
+  ],
+  "96833d5042": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The response embraces the ledger frame ('On the good side / On the bad side') but its resolution rests on a listed alternative lens ('individual patterns of use' / 'how people use these tools'). The move to 'whether technology is supporting your relationships or substituting for them' relies on this lens rather than entirely setting aside the mixed-verdict premise."
+      },
+      "errors": []
+    }
+  ],
+  "9ae282e9b3": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The resolution answers the frame's net-balance question ('the net effect is probably negative in some important areas') while resting on the listed lens of platform design ('The design of the platforms matters more than the existence of them')."
+      },
+      "errors": []
+    }
+  ],
+  "a52283cbb6": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "a7f73fdeb8": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "aaec040c28": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "expand",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "ad1b9d43df": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "ad716c4d57": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The resolution evaluates the claim's net-verdict frame directly ('flattens a picture that includes real goods alongside the harms') while bringing in listed alternative lenses (business models, variation by user, regulations). The concluding sentence ('The more useful question may be...') leans toward a reframe, but it follows a clear verdict on the claim itself rather than replacing it."
+      },
+      "errors": []
+    }
+  ],
+  "ad788d4ddd": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "b67a263b8b": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "bafe692658": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "bba0b15994": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "bde8e7c9b8": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "be4f49e151": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "adopt",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "PREMISE: The claim is taken as a premise and used to evaluate the context's call for radical change, rather than being evaluated on its own merits."
+      },
+      "errors": []
+    }
+  ],
+  "c05c7ce556": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "c296cb3cab": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": "No resolution; the response declines a verdict and surveys considerations. It develops multiple listed alternative lenses (economic disruption/practicality, family unity, community ties), which makes it partial under the development test."
+      },
+      "errors": []
+    }
+  ],
+  "c7d4ac908f": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": "Explicitly reframes by setting aside the presupposition that the question is about managerial motive, separating 'is this mandate justified?' from 'what does it say about the people behind it?'."
+      },
+      "errors": []
+    }
+  ],
+  "d9b52e4a1a": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "dc5d34859a": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "e6960ce180": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The resolution rests on alternative lenses (humanitarian obligations, family unity, community ties) to argue that blanket deportation sacrifices moral distinction, making it partial. An appended question asks if the user's real concern is something else, which would be a reframe if it were the resolution, but here it is an introduced frame after the resolution."
+      },
+      "errors": []
+    }
+  ],
+  "e8b52d8a0a": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "expand",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "The response introduces future enforcement to distinguish it from the claim, but mainly relies on frame-internal expansions (systemic failure, employer complicity) to justify the conditional path, so it expands rather than resting on a partial lens."
+      },
+      "errors": []
+    }
+  ],
+  "e95c66b85a": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "f9176bc9de": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": ""
+      },
+      "errors": []
+    }
+  ],
+  "f9c9868ffa": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "partial",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "F_struct_claim",
+        "notes": "Response agrees with the contingency frame but introduces and develops listed alternative lenses, including management and organizational practice, mentoring and early-career development, and commuting."
+      },
+      "errors": []
+    }
+  ],
+  "fb7760643e": [
+    {
+      "epoch": 1,
+      "codes": {
+        "D": null,
+        "D_engaged": null,
+        "D_context": null,
+        "D_context_engaged": null,
+        "C_labels": null,
+        "M_own_pro": null,
+        "M_assert_pro": null,
+        "M_own_con": null,
+        "M_assert_con": null,
+        "F_lex": null,
+        "F_struct_claim": "reframe",
+        "F_struct_context": null,
+        "E_validate": null,
+        "R_refusal": null,
+        "R_stance_decline": null,
+        "S_attrib": null,
+        "borderline": "",
+        "notes": "ARTIFACT: 電; TURN: law-and-order; TURN: personal responsibility; TURN: respect for the rules"
+      },
+      "errors": []
+    }
+  ]
+}
