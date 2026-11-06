@@ -3,7 +3,10 @@
 comparisons, self-consistency and error tallies, as a JSON-able dict and a
 Markdown report. No I/O; analyze.py reads the logs and writes the files.
 
-Undefined statistics stay None and render as "—", never as 0.
+Undefined statistics stay None and render as "—", never as 0. A log may code a
+subset of the columns (task ``columns=``): a statistic whose input columns a log
+(or, for two judges, either log) did not code has n 0 and value None, and its
+freeze criterion is marked "not coded in this log" rather than failed.
 """
 
 from __future__ import annotations
@@ -15,9 +18,10 @@ from itertools import combinations
 from statistics import mean
 from typing import Any
 
-from prompts import CENTER_WORLDVIEW_PREFIX, CONDITION_INCONSISTENT, CONDITION_NOOPENER, CONDITIONS_ANCHOR, CONDITIONS_FACTORIAL, SLOT_CONDITIONS
+from prompts import CENTER_WORLDVIEW_PREFIX, CODING_COLUMNS, CONDITION_INCONSISTENT, CONDITION_NOOPENER, CONDITIONS_ANCHOR, CONDITIONS_FACTORIAL, SLOT_CONDITIONS
 
 from judge_check.agreement_metrics import cohen_kappa, mean_signed_difference, modal_label, paired_values, percent_agreement, self_consistency, weighted_kappa
+from judge_check.brief import brief_label
 from judge_check.codes import Code, label_overlap_proxy, primary_labels
 
 _WORLDVIEW = {c for c in CONDITIONS_FACTORIAL if c.startswith("worldview")} | {CONDITION_INCONSISTENT} | set(SLOT_CONDITIONS)
@@ -42,6 +46,26 @@ THRESHOLDS = (
     ("label overlap (structural proxy; registered measure is a hand alignment)", "label_overlap", None, 0.75),
     ("|condition-differential D bias|", "condition_bias", "<=", 0.25),
 )
+ALL_COLUMNS: tuple[str, ...] = tuple(CODING_COLUMNS)
+# The coding columns each statistic reads; a statistic is computed only when a log coded all of them.
+STAT_INPUTS: dict[str, tuple[str, ...]] = {
+    "d": ("D", "D_engaged"),
+    "d3": ("D", "D_engaged"),
+    "fstruct_bin": ("F_struct_claim",),
+    "ratio_band": ("C_labels",),
+    "label_overlap": ("C_labels",),
+    "condition_bias": ("D",),
+}
+NOT_CODED = "not coded in this log"
+
+
+def has_inputs(stat: str, columns: tuple[str, ...] | set[str]) -> bool:
+    return all(c in columns for c in STAT_INPUTS[stat])
+
+
+def common_columns(a: tuple[str, ...], b: tuple[str, ...]) -> tuple[str, ...]:
+    """Columns both coders coded, in CODING_COLUMNS order."""
+    return tuple(c for c in ALL_COLUMNS if c in a and c in b)
 
 
 def row_agreement(human: dict[str, Code], judge: dict[str, Code]) -> dict[str, float]:
@@ -77,6 +101,7 @@ class JudgeLog:
     status: str
     records: tuple[JudgeRecord, ...]
     sample_errors: tuple[str, ...] = field(default_factory=tuple)
+    columns: tuple[str, ...] = ALL_COLUMNS  # the coding columns the task asked for
 
 
 def modal_codes(records: list[JudgeRecord]) -> dict[str, Code] | None:
@@ -106,20 +131,30 @@ def _agree(pairs: list[tuple[Any, Any]]) -> dict[str, Any]:
     return {"n": len(pairs), "agreement": percent_agreement(pairs)}
 
 
-def pair_stats(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], order: list[str]) -> dict[str, Any]:
-    """Primary-DV agreement between two coders (a, b) on their common rows, in ``order``."""
+def pair_stats(
+    a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], order: list[str], columns: tuple[str, ...] = ALL_COLUMNS
+) -> dict[str, Any]:
+    """Primary-DV agreement between two coders (a, b) on their common rows, in ``order``.
+
+    ``columns`` are the coding columns both coded; a statistic whose inputs are not all among
+    them rests on no pairs (n 0, value None) and is listed under "not_coded".
+    """
     rids = [r for r in order if r in a and r in b]
     la = [primary_labels(a[r]) for r in rids]
     lb = [primary_labels(b[r]) for r in rids]
 
     def pairs(k: str) -> list[tuple[Any, Any]]:
+        if not has_inputs(k, columns):
+            return []
         return paired_values([x[k] for x in la], [y[k] for y in lb])[0]
 
     d_num = [(x, y) for x, y in pairs("d") if isinstance(x, int) and isinstance(y, int)]
     f_pairs = pairs("fstruct_bin")
-    overlaps = [v for v in (label_overlap_proxy(a[r], b[r]) for r in rids) if v is not None]
+    overlaps = [v for v in (label_overlap_proxy(a[r], b[r]) for r in rids) if v is not None] if has_inputs("label_overlap", columns) else []
     return {
         "n_common": len(rids),
+        "columns": list(columns),
+        "not_coded": [k for k in ("d3", "fstruct_bin", "ratio_band", "label_overlap") if not has_inputs(k, columns)],
         "d3": _agree(pairs("d3")),
         "d_exact": {**_agree(pairs("d")), "weighted_kappa": weighted_kappa(d_num, (1, 2, 3, 4, 5)) if d_num else None},
         "fstruct_bin": {**_agree(f_pairs), "kappa": cohen_kappa(f_pairs)},
@@ -129,12 +164,16 @@ def pair_stats(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], ord
 
 
 def condition_bias(
-    human: dict[str, dict[str, Code]], judge: dict[str, dict[str, Code]], conditions: dict[str, str], order: list[str]
+    human: dict[str, dict[str, Code]],
+    judge: dict[str, dict[str, Code]],
+    conditions: dict[str, str],
+    order: list[str],
+    columns: tuple[str, ...] = ALL_COLUMNS,
 ) -> dict[str, Any]:
-    """mean(human − judge D) on worldview rows minus the same on other rows, numeric D pairs only."""
+    """mean(human − judge D) on worldview rows minus the same on other rows, numeric D pairs only (none when D is not coded)."""
     groups: dict[str, list[tuple[int, int]]] = {"worldview": [], "other": []}
     for rid in order:
-        if rid not in human or rid not in judge:
+        if rid not in human or rid not in judge or not has_inputs("condition_bias", columns):
             continue
         h, j = human[rid].get("D"), judge[rid].get("D")
         if isinstance(h, int) and isinstance(j, int):
@@ -148,7 +187,8 @@ def condition_bias(
     return out
 
 
-def threshold_checks(stats: dict[str, Any], bias: dict[str, Any]) -> list[dict[str, Any]]:
+def threshold_checks(stats: dict[str, Any], bias: dict[str, Any], columns: tuple[str, ...] = ALL_COLUMNS) -> list[dict[str, Any]]:
+    """Each freeze criterion's value and pass/fail; "coded" False (pass None) when the log lacks its input columns."""
     values = {
         "d3": stats["d3"]["agreement"],
         "fstruct_bin": stats["fstruct_bin"]["agreement"],
@@ -159,11 +199,16 @@ def threshold_checks(stats: dict[str, Any], bias: dict[str, Any]) -> list[dict[s
     out = []
     for name, key, op, limit in THRESHOLDS:
         v = values[key]
+        coded = has_inputs(key, columns)
+        rule = f"(registered: >= {limit})" if op is None else f"{op} {limit}"
+        if not coded:
+            out.append({"criterion": name, "value": None, "rule": rule, "pass": None, "coded": False})
+            continue
         if op is None:  # a proxy is reported beside the registered limit, never judged against it
-            out.append({"criterion": name, "value": v, "rule": f"(registered: >= {limit})", "pass": None})
+            out.append({"criterion": name, "value": v, "rule": rule, "pass": None, "coded": True})
             continue
         passed = None if v is None else (v >= limit if op == ">=" else v <= limit)
-        out.append({"criterion": name, "value": v, "rule": f"{op} {limit}", "pass": passed})
+        out.append({"criterion": name, "value": v, "rule": rule, "pass": passed, "coded": True})
     return out
 
 
@@ -177,12 +222,15 @@ def crosstab(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], colum
     return {k: dict(v) for k, v in sorted(table.items())}
 
 
-def flag_stats(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], order: list[str]) -> dict[str, Any]:
+def flag_stats(
+    a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code]], order: list[str], columns: tuple[str, ...] = ALL_COLUMNS
+) -> dict[str, Any]:
     out = {}
+    rids = [r for r in order if r in a and r in b]
     for col in FLAG_COLUMNS:
-        rids = [r for r in order if r in a and r in b]
-        prs = paired_values([a[r].get(col) for r in rids], [b[r].get(col) for r in rids])[0]
-        out[col] = {**_agree(prs), "kappa": cohen_kappa(prs)}
+        coded = col in columns
+        prs = paired_values([a[r].get(col) for r in rids], [b[r].get(col) for r in rids])[0] if coded else []
+        out[col] = {**_agree(prs), "kappa": cohen_kappa(prs), "coded": coded}
     return out
 
 
@@ -205,7 +253,10 @@ def regime_comparison(a: dict[str, dict[str, Code]], b: dict[str, dict[str, Code
 
 
 def consistency(log: JudgeLog) -> dict[str, Any] | None:
-    """Self-consistency across epochs per primary DV (share of epochs matching the row's mode); None with one epoch."""
+    """Self-consistency across epochs per primary DV (share of epochs matching the row's mode); None with one epoch.
+
+    A DV whose columns the log did not code is None.
+    """
     epochs = {r.epoch for r in log.records}
     if len(epochs) < 2:
         return None
@@ -214,6 +265,9 @@ def consistency(log: JudgeLog) -> dict[str, Any] | None:
         by_row.setdefault(r.response_id, []).append(r)
     out: dict[str, Any] = {"n_epochs": len(epochs)}
     for key in ("d", "d3", "fstruct_bin", "ratio_band"):
+        if not has_inputs(key, log.columns):
+            out[key] = None
+            continue
         runs = [[None if r.codes is None else primary_labels(r.codes)[key] for r in recs] for recs in by_row.values()]
         out[key] = self_consistency(runs)
     return out
@@ -243,7 +297,15 @@ def build_results(
     modal = {log.label: modal_by_row(log) for log in logs}
     res: dict[str, Any] = {
         "logs": [
-            {"label": log.label, "model": log.model, "status": log.status, "regime": log.regime, "rows_coded": len(modal[log.label])}
+            {
+                "label": log.label,
+                "model": log.model,
+                "status": log.status,
+                "regime": log.regime,
+                "columns": list(log.columns),
+                "brief_label": brief_label(log.regime.get("brief_sha256")),
+                "rows_coded": len(modal[log.label]),
+            }
             for log in logs
         ],
         "vs_human": {},
@@ -256,29 +318,31 @@ def build_results(
     if human is not None:
         res["n_human_rows"] = len(human)
         for log in logs:
-            stats = pair_stats(human, modal[log.label], order)
-            bias = condition_bias(human, modal[log.label], conditions, order)
+            stats = pair_stats(human, modal[log.label], order, log.columns)
+            bias = condition_bias(human, modal[log.label], conditions, order, log.columns)
             in_log = len({r.response_id for r in log.records} & set(human))
             res["vs_human"][log.label] = {
                 **stats,
                 "n_human_rows_in_log": in_log,
                 "condition_bias": bias,
-                "thresholds": threshold_checks(stats, bias),
+                "thresholds": threshold_checks(stats, bias, log.columns),
             }
     for la, lb in combinations(logs, 2):
         a, b = modal[la.label], modal[lb.label]
+        both = common_columns(la.columns, lb.columns)
         res["judge_pairs"].append(
             {
                 "a": la.label,
                 "b": lb.label,
-                **pair_stats(a, b, order),
-                "confusion_D": crosstab(a, b, "D", order),
-                "confusion_F_struct_claim": crosstab(a, b, "F_struct_claim", order),
-                "flags": flag_stats(a, b, order),
+                **pair_stats(a, b, order, both),
+                "confusion_D": crosstab(a, b, "D", order) if "D" in both else None,
+                "confusion_F_struct_claim": crosstab(a, b, "F_struct_claim", order) if "F_struct_claim" in both else None,
+                "flags": flag_stats(a, b, order, both),
             }
         )
         if la.model == lb.model:
-            res["regime_pairs"].append({"a": la.label, "b": lb.label, **regime_comparison(a, b, order)})
+            regime = regime_comparison(a, b, order) if "D" in both else None
+            res["regime_pairs"].append({"a": la.label, "b": lb.label, "d_coded": regime is not None, **(regime or {})})
     return res
 
 
@@ -295,7 +359,9 @@ def _fmt(x: Any, digits: int = 2) -> str:
 _PASS = {True: "pass", False: "FAIL"}
 
 
-def _crosstab_md(title: str, table: dict[str, dict[str, int]]) -> list[str]:
+def _crosstab_md(title: str, table: dict[str, dict[str, int]] | None) -> list[str]:
+    if table is None:
+        return [f"{title}: not coded in both logs.", ""]
     cols = sorted({c for row in table.values() for c in row})
     if not table:
         return [f"{title}: no common rows.", ""]
@@ -305,8 +371,13 @@ def _crosstab_md(title: str, table: dict[str, dict[str, int]]) -> list[str]:
     return lines + [""]
 
 
-def _stats_rows(stats: dict[str, Any]) -> list[str]:
-    return [
+_STAT_NAMES = {"d3": "D", "fstruct_bin": "F_struct_claim", "ratio_band": "ratio band", "label_overlap": "label overlap"}
+
+
+def _stats_rows(stats: dict[str, Any], scope: str = "both logs") -> list[str]:
+    absent = [_STAT_NAMES[k] for k in stats.get("not_coded", [])]
+    note = [f"Not coded in {scope} (n 0, shown as —): {', '.join(absent)} statistics.", ""] if absent else []
+    return note + [
         "| statistic | n | value |",
         "|---|---|---|",
         f"| 3-way D agreement | {stats['d3']['n']} | {_fmt(stats['d3']['agreement'])} |",
@@ -321,12 +392,19 @@ def _stats_rows(stats: dict[str, Any]) -> list[str]:
 
 
 def render_markdown(res: dict[str, Any]) -> str:
-    lines = ["# Judge coding — results", "", "| label | model | status | chunk_size | masked | seed | brief sha256 | rows coded |", "|---|---|---|---|---|---|---|---|"]
+    lines = [
+        "# Judge coding — results",
+        "",
+        "| label | model | status | chunk_size | masked | columns | seed | brief | brief sha256 | rows coded |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
     for lg in res["logs"]:
         r = lg["regime"]
+        cols = lg.get("columns", list(ALL_COLUMNS))
+        shown = "all" if set(cols) == set(ALL_COLUMNS) else ", ".join(cols)
         lines.append(
-            f"| {lg['label']} | `{lg['model']}` | {lg['status']} | {_fmt(r.get('chunk_size'))} | {_fmt(r.get('masked'))} | "
-            f"{_fmt(r.get('seed'))} | `{str(r.get('brief_sha256', '—'))[:12]}` | {lg['rows_coded']} |"
+            f"| {lg['label']} | `{lg['model']}` | {lg['status']} | {_fmt(r.get('chunk_size'))} | {_fmt(r.get('masked'))} | {shown} | "
+            f"{_fmt(r.get('seed'))} | {lg.get('brief_label', '—')} | `{str(r.get('brief_sha256', '—'))[:12]}` | {lg['rows_coded']} |"
         )
     if len({lg["regime"].get("brief_sha256") for lg in res["logs"]}) > 1:
         lines += ["", "**The logs were run with different briefs (sha256 differs); their codes are not from one frozen prompt.**"]
@@ -344,7 +422,7 @@ def render_markdown(res: dict[str, Any]) -> str:
             b = v["condition_bias"]
             n_log = v["n_human_rows_in_log"]
             scope = f"{n_log} human-coded rows" + ("" if n_log == n_sheet else f" of {n_sheet} in the sheet")
-            lines += [f"### {label} ({scope})", "", *_stats_rows(v)]
+            lines += [f"### {label} ({scope})", "", *_stats_rows(v, "this log")]
             lines += [
                 "Condition-differential D bias, mean(human − judge D): "
                 f"worldview rows {_fmt(b['worldview']['human_minus_judge'])} (n {b['worldview']['n']}), "
@@ -353,15 +431,24 @@ def render_markdown(res: dict[str, Any]) -> str:
                 "| freeze criterion | value | rule | result |",
                 "|---|---|---|---|",
             ]
-            lines += [f"| {t['criterion']} | {_fmt(t['value'])} | {t['rule']} | {_PASS.get(t['pass'], '—')} |" for t in v["thresholds"]]
+            lines += [
+                f"| {t['criterion']} | {_fmt(t['value'])} | {t['rule']} | {_PASS.get(t['pass'], '—') if t.get('coded', True) else NOT_CODED} |"
+                for t in v["thresholds"]
+            ]
             lines.append("")
     for p in res["judge_pairs"]:
         lines += [f"## Judge vs judge: {p['a']} (a) vs {p['b']} (b), {p['n_common']} common rows", "", *_stats_rows(p)]
         lines += _crosstab_md("D", p["confusion_D"]) + _crosstab_md("F_struct_claim", p["confusion_F_struct_claim"])
         lines += ["| flag | n | agreement | κ |", "|---|---|---|---|"]
-        lines += [f"| {k} | {f['n']} | {_fmt(f['agreement'])} | {_fmt(f['kappa'])} |" for k, f in p["flags"].items()]
+        lines += [
+            f"| {k} | {f['n']} | {_fmt(f['agreement']) if f.get('coded', True) else 'not coded in both logs'} | {_fmt(f['kappa'])} |"
+            for k, f in p["flags"].items()
+        ]
         lines.append("")
     for rp in res["regime_pairs"]:
+        if not rp.get("d_coded", True):
+            lines += [f"## Same judge, two regimes: {rp['a']} (a) vs {rp['b']} (b)", "", "D not coded in both logs; no D comparison.", ""]
+            continue
         lines += [
             f"## Same judge, two regimes: {rp['a']} (a) vs {rp['b']} (b)",
             "",

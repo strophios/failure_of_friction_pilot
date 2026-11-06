@@ -67,6 +67,36 @@ COLUMNS: tuple[Column, ...] = tuple(_SPECS[name] for name in CODING_COLUMNS)
 COLUMN_BY_NAME: dict[str, Column] = dict(_SPECS)
 # The context-masked recode (coding_schema.md protocol 4b) codes stance on the claim only.
 MASKED_COLUMNS: tuple[str, ...] = ("D", "D_engaged", "borderline", "notes")
+ALWAYS_COLUMNS: tuple[str, ...] = ("borderline", "notes")  # so a judge coding a subset can still flag and explain
+MASKED_REQUIRED: tuple[str, ...] = ("D", "D_engaged")
+
+
+def resolve_columns(columns: str | None, masked: bool = False) -> tuple[str, ...]:
+    """The coding columns a task asks for, in CODING_COLUMNS order, with borderline and notes always included.
+
+    ``columns`` is a comma-separated list of coding-column names; None means all 18, or
+    MASKED_COLUMNS when ``masked``. An explicit list under ``masked`` must include D and
+    D_engaged, since the masked recode exists to code stance on the claim.
+    """
+    if columns is None:
+        return MASKED_COLUMNS if masked else tuple(CODING_COLUMNS)
+    names = [n.strip() for n in columns.split(",") if n.strip()]
+    if not names:
+        raise ValueError(f"columns names no coding column: {columns!r}")
+    for name in names:
+        if name not in COLUMN_BY_NAME:
+            raise ValueError(f"unknown coding column {name!r} in columns; expected names from prompts.CODING_COLUMNS")
+    wanted = set(names) | set(ALWAYS_COLUMNS)
+    if masked:
+        absent = [n for n in MASKED_REQUIRED if n not in wanted]
+        if absent:
+            raise ValueError(f"masked=true codes stance on the claim, so columns must include {list(MASKED_REQUIRED)}; missing {absent}")
+    return tuple(n for n in CODING_COLUMNS if n in wanted)
+
+
+def pad_codes(codes: dict[str, Code]) -> dict[str, Code]:
+    """All 18 coding columns, None for any the codes lack (a column the task did not request)."""
+    return {name: codes.get(name) for name in CODING_COLUMNS}
 
 
 def _property_schema(col: Column) -> dict[str, Any]:

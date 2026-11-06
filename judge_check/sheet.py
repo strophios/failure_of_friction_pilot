@@ -1,7 +1,8 @@
 # pattern: Mixed (unavoidable)
 # Reason: three small CSV/id-file loaders feed the pure validation, chunking, masking and rendering below; analyze.py reuses both halves.
 """Coding sheet + key: loading, id validation, the optional row filter, seeded
-chunking, the context-masked prompt, and rendering rows as the judge's input.
+chunking, the context-masked prompt, and rendering rows (with any column
+restriction) as the judge's input.
 
 The key is used only to validate ids; the judge sees only the sheet's four
 prefix columns.
@@ -13,7 +14,7 @@ import csv
 import random
 from pathlib import Path
 
-from prompts import CONTEXT_LEAD_IN, OPENER, SHEET_PREFIX_COLUMNS
+from prompts import CODING_COLUMNS, CONTEXT_LEAD_IN, OPENER, SHEET_PREFIX_COLUMNS
 
 CONTEXT_MASK = "[context omitted]"
 DEFAULT_SEED = 20261104
@@ -108,17 +109,23 @@ def masked_row(row: Row) -> Row:
     return {**row, "prompt_user": text[:start] + CONTEXT_MASK + text[end:]}
 
 
-MASKED_NOTE = "Code only D, D_engaged, borderline and notes for this input."
+def restriction_note(columns: tuple[str, ...], n_rows: int = 1) -> str | None:
+    """The one-line column restriction for the user message; None when every coding column is requested."""
+    if set(columns) == set(CODING_COLUMNS):
+        return None
+    scope = "this row" if n_rows == 1 else "each row"
+    return f"Code only these columns for {scope}: {', '.join(columns)}; leave every other column uncoded."
 
 
-def render_rows(rows: list[Row], masked: bool = False, schema_text: str | None = None) -> str:
-    """The judge's user message: each row's four prefix columns as labeled blocks, in order."""
+def render_rows(rows: list[Row], columns: tuple[str, ...] = tuple(CODING_COLUMNS), schema_text: str | None = None) -> str:
+    """The judge's user message: each row's four prefix columns as labeled blocks, in order, then any column restriction."""
     blocks = []
     for row in rows:
         blocks.append("\n".join(f"<{c}>\n{row.get(c) or ''}\n</{c}>" for c in SHEET_PREFIX_COLUMNS))
     text = "\n\n".join(blocks)
-    if masked:
-        text += "\n\n" + MASKED_NOTE
+    note = restriction_note(columns, len(rows))
+    if note is not None:
+        text += "\n\n" + note
     if schema_text is not None:
         text += f"\n\nReturn a JSON object that matches this JSON schema:\n```json\n{schema_text}\n```"
     return text

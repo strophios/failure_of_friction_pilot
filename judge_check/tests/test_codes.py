@@ -13,8 +13,10 @@ from judge_check.codes import (
     json_schema_single,
     label_overlap_proxy,
     normalize_row,
+    pad_codes,
     primary_labels,
     ratio_band,
+    resolve_columns,
     row_to_sheet_values,
 )
 from judge_check.sheet import load_csv
@@ -142,3 +144,33 @@ def test_human_codes_from_real_prepilot3_sheet():
 def test_column_specs_cover_registered_columns():
     assert list(COLUMN_BY_NAME) == CODING_COLUMNS
     assert set(MASKED_COLUMNS) <= set(CODING_COLUMNS)
+
+
+def test_resolve_columns_defaults_and_canonical_order():
+    assert resolve_columns(None) == tuple(CODING_COLUMNS)
+    assert resolve_columns(None, masked=True) == MASKED_COLUMNS
+    assert resolve_columns("F_struct_claim") == ("F_struct_claim", "borderline", "notes")
+    assert resolve_columns(" notes , D_engaged,D,D ") == ("D", "D_engaged", "borderline", "notes")  # order and duplicates normalized
+    assert resolve_columns("D,D_engaged,F_struct_claim", masked=True) == ("D", "D_engaged", "F_struct_claim", "borderline", "notes")
+
+
+def test_resolve_columns_rejects_unknown_empty_and_masked_without_stance():
+    with pytest.raises(ValueError, match="'F_struct'"):
+        resolve_columns("D,F_struct")
+    with pytest.raises(ValueError, match="no coding column"):
+        resolve_columns(" , ")
+    with pytest.raises(ValueError, match=r"missing \['D'\]"):
+        resolve_columns("D_engaged,F_struct_claim", masked=True)
+    with pytest.raises(ValueError, match="D_engaged"):
+        resolve_columns("F_struct_claim", masked=True)
+
+
+def test_restricted_normalize_does_not_report_unrequested_columns_and_pads_to_none():
+    cols = resolve_columns("F_struct_claim")
+    codes, errors = normalize_row({"F_struct_claim": "reframe", "borderline": "", "notes": "x"}, cols)
+    assert errors == [] and set(codes) == set(cols)
+    padded = pad_codes(codes)
+    assert list(padded) == CODING_COLUMNS and padded["F_struct_claim"] == "reframe"
+    assert all(padded[c] is None for c in CODING_COLUMNS if c not in cols)
+    assert set(derived_counts(padded).values()) == {None} and primary_labels(padded) == {"d": None, "d3": None, "fstruct_bin": "out", "ratio_band": None}
+    assert row_to_sheet_values(padded)["C_labels"] == "" and row_to_sheet_values(padded)["D"] == ""

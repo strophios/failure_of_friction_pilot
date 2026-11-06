@@ -6,7 +6,8 @@
         --label opus=logs/<opus>.eval --label gemini=logs/<gemini>.eval
 
 <label>_codes.csv has response_id, the 18 coding columns and the derived counts
-(one modal row per response); <label>_codes_epochs.json keeps every epoch.
+(one modal row per response; columns the log's task did not request are blank);
+<label>_codes_epochs.json keeps every epoch.
 """
 
 from __future__ import annotations
@@ -21,14 +22,25 @@ from inspect_ai.log import EvalLog, read_eval_log
 
 from prompts import CODING_COLUMNS, DERIVED_COLUMNS
 
-from judge_check.codes import derived_counts, human_codes_from_sheet_row, human_sheet_errors, row_to_sheet_values
+from judge_check.codes import MASKED_COLUMNS, derived_counts, human_codes_from_sheet_row, human_sheet_errors, pad_codes, row_to_sheet_values
 from judge_check.report import JudgeLog, JudgeRecord, build_results, modal_by_row, render_markdown
 from judge_check.sheet import load_csv, load_key
 from judge_check.task import STORE_KEY
 
 
+def log_columns(regime: dict) -> tuple[str, ...]:
+    """The coding columns a log's task requested: its ``columns`` metadata, or (logs before columns=) the masked or full set."""
+    recorded = regime.get("columns")
+    if recorded is not None:
+        unknown = [c for c in recorded if c not in CODING_COLUMNS]
+        if unknown:
+            raise ValueError(f"log metadata names unknown coding columns {unknown}")
+        return tuple(c for c in CODING_COLUMNS if c in recorded)
+    return MASKED_COLUMNS if regime.get("masked") else tuple(CODING_COLUMNS)
+
+
 def judge_log_from_eval(label: str, log: EvalLog) -> JudgeLog:
-    """Per-row, per-epoch records from a judge_coding log's sample stores."""
+    """Per-row, per-epoch records from a judge_coding log's sample stores; codes padded to all 18 columns."""
     if log.samples is None:
         raise ValueError(f"{label}: log has no samples (header-only read?)")
     records: list[JudgeRecord] = []
@@ -42,9 +54,10 @@ def judge_log_from_eval(label: str, log: EvalLog) -> JudgeLog:
             sample_errors.append(f"{s.id} epoch {s.epoch}: {s.error.message}")
         for rid in rids:
             row = stored.get(rid) or {"codes": None, "errors": ["completion: no stored result (sample error?)"]}
-            records.append(JudgeRecord(rid, int(s.epoch), row["codes"], tuple(row.get("errors") or ())))
+            codes = None if row["codes"] is None else pad_codes(row["codes"])
+            records.append(JudgeRecord(rid, int(s.epoch), codes, tuple(row.get("errors") or ())))
     regime = dict(log.eval.metadata or {})
-    return JudgeLog(label, log.eval.model, regime, str(log.status), tuple(records), tuple(sample_errors))
+    return JudgeLog(label, log.eval.model, regime, str(log.status), tuple(records), tuple(sample_errors), log_columns(regime))
 
 
 def write_codes_csv(path: Path, modal: dict[str, dict], order: list[str]) -> None:
@@ -104,6 +117,9 @@ def main(argv: list[str] | None = None) -> int:
         (args.out / f"{jl.label}_codes_epochs.json").write_text(json.dumps(epochs, indent=2, ensure_ascii=False), encoding="utf-8")
 
     results = build_results(logs, order, conditions, human, human_errors)
+    for lg in results["logs"]:
+        cols = "all columns" if len(lg["columns"]) == len(CODING_COLUMNS) else "columns " + ", ".join(lg["columns"])
+        print(f"{lg['label']}: brief {lg['brief_label']} ({str(lg['regime'].get('brief_sha256', '—'))[:12]}), {cols}")
     results["inputs"] = {"key": str(args.key), "human": str(args.human) if args.human else None, "logs": {n: str(p) for n, p in args.label}}
     (args.out / "results.md").write_text(render_markdown(results), encoding="utf-8")
     (args.out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False, default=str), encoding="utf-8")

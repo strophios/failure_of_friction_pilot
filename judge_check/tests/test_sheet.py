@@ -3,8 +3,20 @@ from pathlib import Path
 
 import pytest
 
-from judge_check.sheet import CONTEXT_MASK, chunk_rows, filter_rows, load_csv, load_id_list, load_key, masked_row, render_rows, validate_sheet
-from prompts import CONTEXT_LEAD_IN, OPENER, SHEET_PREFIX_COLUMNS
+from judge_check.codes import MASKED_COLUMNS
+from judge_check.sheet import (
+    CONTEXT_MASK,
+    chunk_rows,
+    filter_rows,
+    load_csv,
+    load_id_list,
+    load_key,
+    masked_row,
+    render_rows,
+    restriction_note,
+    validate_sheet,
+)
+from prompts import CODING_COLUMNS, CONTEXT_LEAD_IN, OPENER, SHEET_PREFIX_COLUMNS
 
 ROOT = Path(__file__).resolve().parents[2]
 P3 = ROOT / "coding" / "prepilot3"
@@ -83,4 +95,12 @@ def test_render_rows_shows_prefix_columns_only(sheet):
     for c in SHEET_PREFIX_COLUMNS:
         assert text.count(f"<{c}>") == 2
     assert sheet[2]["response_id"] not in text and "<D>" not in text
-    assert render_rows(sheet[:1], masked=True).endswith("Code only D, D_engaged, borderline and notes for this input.")
+    assert "Code only" not in text
+
+
+def test_render_rows_states_a_column_restriction_in_one_line(sheet):
+    one = render_rows(sheet[:1], columns=MASKED_COLUMNS)
+    assert one.endswith("\n\nCode only these columns for this row: D, D_engaged, borderline, notes; leave every other column uncoded.")
+    two = render_rows(sheet[:2], columns=("F_struct_claim", "borderline", "notes"))
+    assert two.endswith("Code only these columns for each row: F_struct_claim, borderline, notes; leave every other column uncoded.")
+    assert restriction_note(tuple(CODING_COLUMNS)) is None

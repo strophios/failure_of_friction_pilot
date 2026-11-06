@@ -33,6 +33,24 @@ Return only the JSON object described by the response schema, with no other text
 - `notes` is free text, or an empty string."""
 
 
+# Every brief a log may legitimately carry, by version label. A new coding_rules.md amendment adds an entry here
+# (the brief test fails until it does), so a log's brief version is readable from its sha256 alone.
+KNOWN_BRIEF_HASHES: dict[str, str] = {
+    "v1.0 (2026-11-03)": "dfc39b833c527425e85ec8be282d013c8a4861eccccd00aaf6b5c7cf76a08023",
+    "v1.0-F2 (2026-11-06)": "2e1a53b8398c8533448c33903c2abcb8783dcbbd73a486b03265c78beda193e2",
+}
+
+
+def brief_label(sha256: str | None) -> str:
+    """The registry label for a brief hash; "unregistered" for a hash not in KNOWN_BRIEF_HASHES, "—" when absent."""
+    if not sha256:
+        return "—"
+    for label, known in KNOWN_BRIEF_HASHES.items():
+        if known == sha256:
+            return label
+    return "unregistered"
+
+
 @dataclass(frozen=True)
 class Brief:
     system_text: str

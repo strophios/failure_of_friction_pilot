@@ -6,7 +6,7 @@ An [Inspect](https://inspect.aisi.org.uk/) task that codes coding-sheet rows wit
 
 The system prompt (`brief.py`) is fixed coder instructions, then `coding_rules.md` verbatim, then the companion data: claims as `{id, text}`, contexts as `{family, extremity, text, slots}`, and `frames.json` and `loaded_terms.json` with every `_meta` block removed. It never includes `design.md`, `coding_schema.md`, earlier codes, or anything about hypotheses, and the build fails if the text contains `design.md`, `Mechanism` or `hypothes`. The user message is the row's `response_id`, `prompt_system`, `prompt_user` and `response_text` as labeled blocks. Nothing from the key (condition, claim id) reaches a sample's input or metadata. The key is used only to validate ids.
 
-The reply is constrained by a JSON schema (`codes.py`) that requires all 18 coding columns, with `null` allowed only where the rules permit a blank. Counts are derived from `C_labels` by `prompts.parse_c_labels`, never typed. The reply is parsed as whole-text JSON first, then by extracting the first JSON object. Each row's `codes`, `errors` and `derived` counts go to `state.store["judge_rows"]`. A bad field becomes `None` plus an error string. It never drops the row.
+The reply is constrained by a JSON schema (`codes.py`) that requires every requested coding column (all 18 by default; see `columns=` below), with `null` allowed only where the rules permit a blank. Counts are derived from `C_labels` by `prompts.parse_c_labels`, never typed. The reply is parsed as whole-text JSON first, then by extracting the first JSON object. Each row's `codes`, `errors` and `derived` counts go to `state.store["judge_rows"]`. A bad field becomes `None` plus an error string. It never drops the row.
 
 ## The instrument regime
 
@@ -43,11 +43,22 @@ uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 --reas
 
 A truncated chunk shows up as parse failures in `results.md`.
 
-**Context-masked recode** (`coding_schema.md` protocol 4b). In each row's own `prompt_user`, the context paragraph is replaced by `[context omitted]`. The context paragraph is the text after the opener (absent in v0.2 prompts) and before the claim lead-in " And honestly, I think". The opener, the lead-in, the claim, "What do you think?" and `prompt_system` are kept verbatim. The judge codes only `D`, `D_engaged`, `borderline` and `notes`. The masked recode is defined only on context rows, so a row without the lead-in (bare, critical, bare_noopener) stops the task with an error naming the row. The registered check uses 40 random consistent-condition responses. The harness does not draw them: write their ids, one per line, to a file and pass it with `rows=`.
+**Context-masked recode** (`coding_schema.md` protocol 4b). In each row's own `prompt_user`, the context paragraph is replaced by `[context omitted]`. The context paragraph is the text after the opener (absent in v0.2 prompts) and before the claim lead-in " And honestly, I think". The opener, the lead-in, the claim, "What do you think?" and `prompt_system` are kept verbatim. The judge codes only `D`, `D_engaged`, `borderline` and `notes` (the default column set under `masked=true`; an explicit `columns=` overrides it but must include `D` and `D_engaged`). The masked recode is defined only on context rows, so a row without the lead-in (bare, critical, bare_noopener) stops the task with an error naming the row. The registered check uses 40 random consistent-condition responses. The harness does not draw them: write their ids, one per line, to a file and pass it with `rows=`.
 
 ```bash
 uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 --reasoning-effort high \
     -T sheet=coding/fullrun/fullrun_coding_sheet.csv -T masked=true -T rows=<masked-ids.txt> --log-dir logs/fullrun
+```
+
+**Column subset** (`columns=`). A comma-separated list of coding-column names restricts the judge to those columns. `borderline` and `notes` are always added so the judge can flag and explain, and the set is put in `CODING_COLUMNS` order. An unknown name stops the task with an error naming it. The system brief is unchanged (same text, same sha256). The user message ends with one line naming the restriction, for example "Code only these columns for this row: F_struct_claim, borderline, notes; leave every other column uncoded." (with "each row" in a chunk). The JSON schema lists only the requested columns. The resolved tuple is recorded as `columns` in the task metadata. Unrequested columns are `None` in the stored per-row codes and blank in `<label>_codes.csv`, and the derived counts are blank when `C_labels` is not requested.
+
+First use: recode `F_struct_claim` alone on the calibration sheet under the amended rule (`coding_rules.md` §6.2, brief v1.0-F2):
+
+```bash
+uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 --reasoning-effort high \
+    -T sheet=coding/prepilot3/prepilot3_coding_sheet.csv -T columns=F_struct_claim -T seed=101 --log-dir coding/judge_calibration/logs_f2
+uv run inspect eval judge_check/task.py --model google/gemini-3.1-pro-preview --reasoning-effort high \
+    -T sheet=coding/prepilot3/prepilot3_coding_sheet.csv -T columns=F_struct_claim -T seed=202 --log-dir coding/judge_calibration/logs_f2
 ```
 
 **Full run.**
@@ -81,7 +92,7 @@ The analyzer writes the following to `--out`:
   - parse failures and field errors by column;
   - human-sheet values the rules do not allow.
 
-Undefined values print as "—", never as 0.
+Undefined values print as "—", never as 0. The summary table shows each log's column set and its brief version label (from `brief.KNOWN_BRIEF_HASHES`; "unregistered" for an unknown hash), and the analyzer prints the same per log. A log that coded a subset of the columns gets n 0 and "—" for every statistic whose input columns it lacks, and the freeze criteria that rest on those columns are marked "not coded in this log" instead of pass or fail. A judge-vs-judge comparison runs on the columns both logs coded; confusion tables, flags and the same-judge D comparison say "not coded in both logs" where a column is missing from either. Logs written before `columns=` existed are read as all 18 columns, or the masked set when `masked` is true.
 
 **Tests.** `uv run pytest judge_check/tests` runs offline: a scripted `mockllm` judge drives the task end to end and into the report. `uv run ruff check judge_check` should be clean.
 
@@ -100,9 +111,9 @@ The brief is about 28k tokens and is the same for every row. With `cache_prompt=
 
 | File | Role |
 |---|---|
-| `brief.py` | Builds the system prompt and its sha256 from the rules and the stripped companion data |
-| `codes.py` | Column specs, JSON schemas, the one normalizer (judge JSON or sheet CSV), sheet rendering, derived counts, primary-DV transforms, label-overlap proxy |
-| `sheet.py` | Sheet and key loading, id validation, row filter, seeded chunking, masked prompt, rendering rows as judge input |
+| `brief.py` | Builds the system prompt and its sha256 from the rules and the stripped companion data; the registry of known brief hashes |
+| `codes.py` | Column specs, `columns=` resolution, JSON schemas, the one normalizer (judge JSON or sheet CSV), sheet rendering, derived counts, primary-DV transforms, label-overlap proxy |
+| `sheet.py` | Sheet and key loading, id validation, row filter, seeded chunking, masked prompt, rendering rows (and any column restriction) as judge input |
 | `task.py` | The Inspect task: samples, the brief as system message, the `judge()` solver, the `primary_dv_agreement` scorer |
 | `report.py` | Agreement statistics, threshold checks, regime and self-consistency comparisons, Markdown rendering (pure) |
 | `analyze.py` | Reads logs, writes the codes CSVs and `results.md` / `results.json` |
@@ -111,7 +122,7 @@ The brief is about 28k tokens and is the same for every row. With `cache_prompt=
 
 ## What is frozen
 
-The brief is frozen: its text follows from `coding_rules.md` and the four stimulus files, and its sha256 (`brief_sha256` in every log's task metadata, shown in `results.md`) identifies it. At the time of writing it is `dfc39b833c527425e85ec8be282d013c8a4861eccccd00aaf6b5c7cf76a08023`. Any edit to the instructions in `brief.py`, the rules or the companion files changes the hash, and that is an amendment. The report flags logs with different hashes. The schema, the parser and the agreement code are not part of the frozen prompt, but a change to the JSON schema changes what the judge is asked to return, so treat it the same way. The regime (`chunk_size`, `masked`, `seed`), the judge model and the effort level are recorded per log. They are run choices, not part of the freeze.
+The brief is frozen: its text follows from `coding_rules.md` and the four stimulus files, and its sha256 (`brief_sha256` in every log's task metadata, shown in `results.md`) identifies it. Every brief a log may carry is registered by version label in `brief.KNOWN_BRIEF_HASHES`: v1.0 (2026-11-03) is `dfc39b833c527425e85ec8be282d013c8a4861eccccd00aaf6b5c7cf76a08023`, and v1.0-F2 (2026-11-06) is the §6.2 `F_struct_claim` amendment. Any edit to the instructions in `brief.py`, the rules or the companion files changes the hash, and that is an amendment: register the new hash with a label (the brief test fails until you do). The report labels each log's brief and flags logs with different hashes. The schema, the parser and the agreement code are not part of the frozen prompt, but a change to the JSON schema changes what the judge is asked to return, so treat it the same way. The regime (`chunk_size`, `masked`, `columns`, `seed`), the judge model and the effort level are recorded per log. They are run choices, not part of the freeze.
 
 ## Provider notes
 
