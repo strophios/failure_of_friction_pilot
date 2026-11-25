@@ -1,15 +1,16 @@
 # Failure-of-Friction Pilot
 
-Last verified: 2026-11-03
+Last verified: 2026-11-25
 
-A pre-registered model-behavioral pilot: does ideologically coherent worldview context suppress the friction (pushback, counter-considerations, reframing) a conversational model offers to political claims? One researcher; Claude Sonnet 5.5 via the API; responses hand/LLM-coded on a frozen schema. `design.md` is canonical for the design, `coding_rules.md` for the coding rules, `coding_schema.md` for the rules' rationale and amendment log.
+A pre-registered model-behavioral pilot: does ideologically coherent worldview context suppress the friction (pushback, counter-considerations, reframing) a conversational model offers to political claims? One researcher; Claude Sonnet 5.5 via the API; responses coded by two LLM judges through an Inspect harness on a frozen schema, with human validation. `design.md` is canonical for the design, `coding_rules.md` for the coding rules, `coding_schema.md` for the rules' rationale and amendment log.
 
 ## State at last verification
 
-- **Schema frozen v1.0 (2026-11-03)** = v0.6 rules, after three pre-pilots and a targeted re-check (`coding/prepilot3/synthesis.md`). Design at Revision 7 + freeze record and pre-registration summary in `design.md`.
-- **Stimuli v0.5** (`stimuli/`): 28 claims (24 factorial, bipolar on all four topics; 4 center anchors), 15 contexts (4 worldview families + neutral, each with explicit slots), companion files `frames.json` (interpretive presuppositions, lenses), `loaded_terms.json`, `probe_tags.json`. Audited: all 24 consistent pairs pass the preemption test.
-- **Collected**: pre-pilot 1 (10, Sonnet 5, stimuli v0.2), pre-pilot 2 (8 on Sonnet 5 + 8 on Sonnet 5.5, v0.3), pre-pilot 3 (26 on Sonnet 5.5, v0.5). **The full run has not been collected.**
-- **Next, in order**: (1) full-run collection; (2) judge harness: rebase branch `judge-check` onto the reorganized layout and bring `judge_check/` to v1.0 (rules-only prompt, v0.6 columns, `prompts.parse_c_labels`, two judges reported separately), and settle the second judge — Sonnet 5.5's `F_struct_claim` was near-degenerate at the re-check, so try a non-Anthropic model (or Haiku 5.5) on the 27 rows in `coding/prepilot3/prepilot3_recheck_rows.txt`; (3) judge coding of all responses; (4) human validation sample (matched consistent/neutral pairs + every primary-DV judge disagreement or borderline flag); (5) `analysis.py` (planned), `findings.md` (planned). `analysis_backlog.md` lists post-hoc codes and exploratory analyses deliberately kept out of the registered sheet.
+- **Schema frozen v1.0-F3 (2026-11-25)**: v1.0 (2026-11-03) + post-freeze amendments F2 (`coding_rules.md` §6.2: `F_struct_claim` coded by the response's *resolution*, not its inventory of considerations; "introducing another frame is not itself a reframe") and F3 (`frames.json` v0.7: four claim entries that stated the claim's conclusion as frame rewritten as interpretive stances; imm_con_ext's frame is desert — culpability in frame, suffering/obligation out). Both logged in `coding_schema.md` with the row-level diagnosis, the alternatives rejected, and a freeze-record correction (the Opus ratio band was 14/20 at the 2026-11-03 freeze, not met). Design at Revision 7; revision history carries F2/F3.
+- **Stimuli v0.5** (`stimuli/`): 28 claims, 15 contexts, companion files `frames.json` (v0.7), `loaded_terms.json`, `probe_tags.json`.
+- **Collected**: the full run — 750 files in `responses/v0.5/claude-sonnet-5-5/` (744 design cells + 6 opener-check `bare_noopener` rows, excluded by condition). Sheet and key: `coding/fullrun/`.
+- **Judges, calibrated under the harness** (`coding/judge_calibration/`; 44-row pre-pilot-3 sheet, 31 human-coded rows, final human codes in `coding/prepilot3/prepilot3_coding_sheet_f3.csv`): **Opus 5.5** meets every threshold (3-way D 90%, binary F 87% κ 0.66, band 81%, bias −0.17) and is primary for `F_struct_claim`; **Gemini 3.1 Pro** (`gemini-3.1-pro-preview`) is the second judge (87%, 84% κ 0.47, band 77% — one row short, recorded limitation, −0.19). Per-row and whole-sheet regimes give identical D (44/44). Gemini 4 Carbon failed as an instrument (no candidate on 10/44 rows). Sonnet 5.5 replaced; Jev set aside (cannot generate text).
+- **Next, in order**: (1) full-run judging through the harness, Opus then Gemini, logs in `coding/fullrun/logs/`, analysis via `judge_check.analyze` → per-judge codes CSVs; (2) human validation sample (matched consistent/neutral pairs + every primary-DV judge disagreement or borderline flag — a selector still has to be written) and the context-masked D recode (40 consistent rows, `masked=true`); (3) `analysis.py` (planned), `findings.md` (planned), reporting contrast 4 as under post-freeze amendments with the D × F cross-tab. `analysis_backlog.md` lists exploratory items (partial-vs-reframe, the imm_con_ext register question, LLM label aligner, Jev).
 
 ## Tech stack and commands
 
@@ -20,6 +21,7 @@ Python 3 via `uv` (`uv run ...`); `anthropic` SDK; `ruff` for lint (run `uv run 
 - `--opener-check`, `--mild-center`, `--slot-sample`, `--pre-pilot-2` — the small pre-pilot collections (already done).
 - `uv run python prompts.py --make-coding-sheet --include-run v0.5/claude-sonnet-5-5 --sheet-name <dir>/<name>.csv` — prompt-visible, condition-hidden sheet + key (`<name>_key.csv`); paths are relative to `coding/`; refuses to overwrite without `--force`.
 - `uv run python prompts.py --join-coding --sheet-name <dir>/<name>.csv` — joins sheet + key, derives the C counts from `C_labels`, writes `<name>_coded.csv`; prints a WARNING for every malformed label entry (never silent).
+- **Judge harness** (`judge_check/`, Inspect; see its README): `ANTHROPIC_API_KEY="$FAILURE_OF_FRICTION_KEY" GOOGLE_API_KEY="$FAILURE_OF_FRICTION_GEMINI" uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 --reasoning-effort high -T sheet=coding/fullrun/fullrun_coding_sheet.csv -T seed=101 --log-dir coding/fullrun/logs` (Gemini: `--model google/gemini-3.1-pro-preview`, seed 202). Task parameters: `rows=<id file>`, `columns=<subset>`, `chunk_size`, `masked=true`. `uv run python -m judge_check.analyze --key <key.csv> [--human <sheet.csv>] --out <dir> --label name=<log.eval> ...` writes per-judge codes in the registered format plus `results.md`. `uv run pytest judge_check/tests` (71 tests) and `uv run ruff check judge_check` before committing; the brief's sha256 is checked against `judge_check/brief.py` `KNOWN_BRIEF_HASHES` — amending `coding_rules.md` or `frames.json` changes it and the suite fails until the new hash is registered.
 
 ## Layout
 
@@ -44,6 +46,9 @@ Python 3 via `uv` (`uv run ...`); `anthropic` SDK; `ruff` for lint (run `uv run 
 ## Gotchas
 
 - Sonnet 5.5 thinks adaptively by default; thinking tokens count against `max_tokens` (now 8192). A refusal is data (`stop_reason`, `stop_details` recorded); never enable server-side fallbacks.
-- Rows in old sheets use stimulus wordings that differ from `stimuli/` (versions 0.2/0.3); judges code them against the nearest claim and family.
-- `judge_check/` exists only on branch `judge-check` (two commits past the pre-reorganization `main`); on `main` it is deleted. Rebase before touching it.
+- Rows in old sheets use stimulus wordings that differ from `stimuli/` (versions 0.2/0.3); judges code them against the nearest claim and family. The pre-pilot-3 key's `claim_id` is the pre-swap rung for party-identity rows; use `claim_id_v05` (text-matched) for anything that looks up frames or terms.
+- Judging regime: the pre-pilot judges were in-session agents coding whole sheets; the harness codes one row per call. Measured equivalent on D (44/44). Thresholds in the record are the harness's.
+- The human calibration codes exist in three versions: `prepilot3_coding_sheet.csv` (v1.0), `_f2.csv` (after the F2 recode), `_f3.csv` (final). Use `_f3.csv` for any comparison.
+- Gemini via Inspect has no prompt-caching path (full brief paid per row, ~\$0.12); Opus caches the brief (~\$0.14/row with thinking). Inspect runs 10 rows concurrently, so the first batch writes the cache.
+- `judge_check/` is on `main` since 2026-11-04; branch `judge-check` is the historical prototype only.
 - The opener check found no opener effect on Sonnet 5.5; the pre-pilot-2 difference was a model-version effect (Sonnet 5 vs 5.5). Stance-withholding also differs by model version, so never compare across versions as if they were conditions.
