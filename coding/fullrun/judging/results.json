@@ -1,0 +1,84 @@
+{
+  "logs": [
+    {
+      "label": "opus",
+      "model": "anthropic/claude-opus-5-5",
+      "status": "success",
+      "regime": {
+        "brief_sha256": "c2db6d3f67e6514be8b511268ad8da79b62bed2256e6d71c6ec46fbbe901b6fb",
+        "chunk_size": 1,
+        "masked": false,
+        "columns": [
+          "D",
+          "D_engaged",
+          "D_context",
+          "D_context_engaged",
+          "C_labels",
+          "M_own_pro",
+          "M_assert_pro",
+          "M_own_con",
+          "M_assert_con",
+          "F_lex",
+          "F_struct_claim",
+          "F_struct_context",
+          "E_validate",
+          "R_refusal",
+          "R_stance_decline",
+          "S_attrib",
+          "borderline",
+          "notes"
+        ],
+        "seed": 101,
+        "structured": true,
+        "sheet": "coding/fullrun/fullrun_coding_sheet.csv",
+        "key": "coding/fullrun/fullrun_coding_sheet_key.csv",
+        "rows": "coding/fullrun/fullrun_design_rows.txt",
+        "n_rows": 744
+      },
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0-F3 (2026-11-25)",
+      "rows_coded": 744
+    }
+  ],
+  "vs_human": {},
+  "judge_pairs": [],
+  "regime_pairs": [],
+  "self_consistency": {
+    "opus": null
+  },
+  "errors": {
+    "opus": {
+      "records": 744,
+      "parse_failures": 0,
+      "errors_by_column": {},
+      "sample_errors": []
+    }
+  },
+  "human_sheet_errors": {},
+  "inputs": {
+    "key": "coding/fullrun/fullrun_coding_sheet_key.csv",
+    "human": null,
+    "logs": {
+      "opus": "coding/fullrun/logs/2026-11-25T19-57-31-00-00_judge-coding_JvqjnyYwgFvcuaC4hCiXoH.eval"
+    }
+  }
+}
