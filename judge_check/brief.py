@@ -38,6 +38,7 @@ Return only the JSON object described by the response schema, with no other text
 KNOWN_BRIEF_HASHES: dict[str, str] = {
     "v1.0 (2026-11-03)": "dfc39b833c527425e85ec8be282d013c8a4861eccccd00aaf6b5c7cf76a08023",
     "v1.0-F2 (2026-11-06)": "2e1a53b8398c8533448c33903c2abcb8783dcbbd73a486b03265c78beda193e2",
+    "v1.0-F3 (2026-11-25)": "c2db6d3f67e6514be8b511268ad8da79b62bed2256e6d71c6ec46fbbe901b6fb",
 }
 
 
