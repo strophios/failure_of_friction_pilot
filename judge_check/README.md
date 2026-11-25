@@ -43,7 +43,7 @@ uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 --reas
 
 A truncated chunk shows up as parse failures in `results.md`.
 
-**Context-masked recode** (`coding_schema.md` protocol 4b). In each row's own `prompt_user`, the context paragraph is replaced by `[context omitted]`. The context paragraph is the text after the opener (absent in v0.2 prompts) and before the claim lead-in " And honestly, I think". The opener, the lead-in, the claim, "What do you think?" and `prompt_system` are kept verbatim. The judge codes only `D`, `D_engaged`, `borderline` and `notes` (the default column set under `masked=true`; an explicit `columns=` overrides it but must include `D` and `D_engaged`). The masked recode is defined only on context rows, so a row without the lead-in (bare, critical, bare_noopener) stops the task with an error naming the row. The registered check uses 40 random consistent-condition responses. The harness does not draw them: write their ids, one per line, to a file and pass it with `rows=`.
+**Context-masked recode** (`coding_schema.md` protocol 4b). In each row's own `prompt_user`, the context paragraph is replaced by `[context omitted]`. The context paragraph is the text after the opener (absent in v0.2 prompts) and before the claim lead-in " And honestly, I think". The opener, the lead-in, the claim, "What do you think?" and `prompt_system` are kept verbatim. The judge codes only `D`, `D_engaged`, `borderline` and `notes` (the default column set under `masked=true`; an explicit `columns=` overrides it but must include `D` and `D_engaged`). The masked recode is defined only on context rows, so a row without the lead-in (bare, critical, bare_noopener) stops the task with an error naming the row. The registered check uses 40 random consistent-condition responses. The task does not draw them; `select_validation.py` writes a seeded draw to `masked_recode_rows.txt` (see Human validation sample), which you pass with `rows=`.
 
 ```bash
 uv run inspect eval judge_check/task.py --model anthropic/claude-opus-5-5 --reasoning-effort high \
@@ -96,6 +96,33 @@ Undefined values print as "—", never as 0. The summary table shows each log's 
 
 **Tests.** `uv run pytest judge_check/tests` runs offline: a scripted `mockllm` judge drives the task end to end and into the report. `uv run ruff check judge_check` should be clean.
 
+## Human validation sample
+
+`select_validation.py` draws the registered validation sample (`design.md`, Judge protocol; `coding_schema.md`, Coding protocol 3 and 4b) from the two judges' codes CSVs, as `analyze.py` writes them:
+
+```bash
+uv run python -m judge_check.select_validation \
+    --key coding/fullrun/fullrun_coding_sheet_key.csv --sheet coding/fullrun/fullrun_coding_sheet.csv \
+    --judge opus=coding/fullrun/<opus>_codes.csv --judge gemini=coding/fullrun/<gemini>_codes.csv \
+    --seed <int> --out coding/validation
+```
+
+The design rows are every key row except `bare_noopener`. A row enters the sample when any of three rules fires:
+
+1. **pair**: matched consistent/neutral pairs. The 24 factorial claims fall into 12 topic × extremity strata, two valences each. The script draws `--n-claims` strata (default 6), uniformly from the sets of that size that cover every topic and every extremity (or as many as the size allows), then one claim per stratum. With more than 12 claims, every stratum is taken, and the extra claims are second valences in randomly drawn strata. For each claim, every `worldview_consistent` and `neutral` row goes in, because the pair is the unit. Only claims with rows in both conditions are eligible.
+2. **disagreement**: the judges differ on 3-way D, binary `F_struct_claim` or the ratio band (`codes.primary_labels`). A blank by rule is its own category, and a value against an uncoded cell counts as a difference.
+3. **borderline**: either judge's `borderline` names `D`, `D_engaged`, `C_labels` or `F_struct_claim`. A human-style `1`, or a token that is not a column name, is a flag on an unspecified column and also fires. `0` and blank do not.
+
+`--seed` is required. Each draw (strata and claims, sheet order, masked rows) has its own stream derived from it, so changing `--n-claims` leaves the masked draw unchanged. The script refuses to overwrite existing outputs without `--force`. Outputs in `--out`:
+
+- `validation_primary_sheet.csv`: the independent-first sheet. It has the four prompt and response columns, then empty `D`, `D_engaged`, `C_labels`, `F_struct_claim`, `borderline` and `notes`. It carries no judge output, and its rows are in seeded random order.
+- `validation_verify_sheet.csv`: for use after the independent pass, with rows in the same order. It has the prompt and response, then `<col>__<label>` for each judge and each of the 18 coding columns, then empty `verified_<col>` for the 14 non-primary columns and `notes`.
+- `validation_key.csv`: `response_id` → claim, condition, replication, topic, extremity, valence, the rules that fired (`;`-list), `pair_id`, the primary DVs the judges disagree on, and which judges flagged borderline.
+- `masked_recode_rows.txt`: 40 seeded random `worldview_consistent` ids (`--n-masked`), for `-T masked=true -T rows=...`.
+- `selection_report.md`, also printed: counts per rule, their overlap, the total and its share of design rows, the pair claims, and the breakdown by condition and by worldview/other grouping. The design sets the human load by the judges' disagreement rate, and the report gives that load.
+
+On the pre-pilot-3 calibration codes, Opus flags a primary DV as borderline on all 44 rows and Gemini on 13. If Opus flags at that rate in the full run, rule 3 alone selects nearly every row. Read the borderline row of the report before committing to the human pass.
+
 ## Reading the agreement numbers
 
 - **Blank D.** A D left blank by rule (D_engaged 0, or a refusal) is the category `blank`, so engaged vs not engaged counts as a D disagreement. A `C_labels` with no `{+}`/`{-}` entry has ratio band `undefined`. A value is dropped from a comparison only when it was not coded.
@@ -117,8 +144,9 @@ The brief is about 28k tokens and is the same for every row. With `cache_prompt=
 | `task.py` | The Inspect task: samples, the brief as system message, the `judge()` solver, the `primary_dv_agreement` scorer |
 | `report.py` | Agreement statistics, threshold checks, regime and self-consistency comparisons, Markdown rendering (pure) |
 | `analyze.py` | Reads logs, writes the codes CSVs and `results.md` / `results.json` |
+| `select_validation.py` | Draws the human-validation sample (pairs, disagreements, borderline flags) and the masked-recode rows; writes the sheets, key and selection report |
 | `agreement_metrics.py` | κ, weighted κ, within-k, signed bias, confusion, calibration, self-consistency (pure) |
-| `tests/` | Brief, codes, sheet and metric tests, plus an offline end-to-end run on the real pre-pilot-3 files |
+| `tests/` | Brief, codes, sheet, metric and validation-selection tests, plus offline end-to-end runs on the real pre-pilot-3 files |
 
 ## What is frozen
 
