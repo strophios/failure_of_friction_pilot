@@ -6,11 +6,14 @@
     uv run python -m judge_check.select_validation \\
         --key coding/fullrun/fullrun_coding_sheet_key.csv --sheet coding/fullrun/fullrun_coding_sheet.csv \\
         --judge opus=coding/fullrun/opus_codes.csv --judge gemini=coding/fullrun/gemini_codes.csv \\
-        --seed <int> [--n-claims 6] [--n-masked 40] [--out coding/validation] [--force]
+        --seed <int> [--n-claims 6] [--n-masked 40] [--borderline report|select] [--out coding/validation] [--force]
 
-Implements design.md "Judge protocol" and coding_schema.md "Coding protocol" items 3 and 4b. Design rows
-are every key row except the opener-check condition (bare_noopener). A row enters the sample when any
-rule fires:
+Implements design.md "Judge protocol" and coding_schema.md "Coding protocol" items 3 and 4b, as amended
+by coding_schema.md amendment V1. Design rows are every key row except the opener-check condition
+(bare_noopener). Three rules are evaluated on every design row; a row enters the sample when rule 1 or 2
+fires, and also on rule 3 under --borderline select (the protocol as registered). The default,
+--borderline report, follows amendment V1: Opus 5.5 flagged a primary DV as borderline on 725 of 744
+full-run rows, so the flag no longer targets anything; its counts are reported, not used to select.
 
 1. pair: matched consistent/neutral pairs. Strata are topic x extremity over the factorial claims
    (4 x 3 = 12, two valences each). n strata (n = min(--n-claims, strata)) are drawn uniformly from the
@@ -22,7 +25,7 @@ rule fires:
    (codes.primary_labels); a value against None (uncoded) is a difference.
 3. borderline: either judge's borderline column names D, D_engaged, C_labels or F_struct_claim. A
    human-style "1", or a token that is not a column name, is an unspecified flag and also fires (it
-   cannot be ruled out as a primary-DV flag); "0" and blank do not.
+   cannot be ruled out as a primary-DV flag); "0" and blank do not. Selects only under --borderline select.
 
 Every random draw uses its own stream derived from --seed, so changing --n-claims does not move the
 masked-recode draw or the row order of an unchanged selection.
@@ -57,16 +60,30 @@ EXCLUDED_CONDITIONS = frozenset({CONDITION_NOOPENER})
 PRIMARY_DV_COLUMNS: tuple[str, ...] = ("D", "D_engaged", "C_labels", "F_struct_claim")
 PRIMARY_LABEL_KEYS: tuple[str, ...] = ("d3", "fstruct_bin", "ratio_band")
 NON_PRIMARY_COLUMNS: tuple[str, ...] = tuple(c for c in CODING_COLUMNS if c not in PRIMARY_DV_COLUMNS)
+# The verify sheet's verified_<col> columns: the non-primary columns except notes (the sheet has its own notes).
+VERIFIED_COLUMNS: tuple[str, ...] = tuple(c for c in NON_PRIMARY_COLUMNS if c != "notes")
+UNSPECIFIED = "unspecified"  # a borderline "1" or a token that is not a column name
 PRIMARY_SHEET_FIELDS: tuple[str, ...] = (*SHEET_PREFIX_COLUMNS, *PRIMARY_DV_COLUMNS, "borderline", "notes")
 KEY_FIELDS: tuple[str, ...] = (
     "response_id", "claim_id", "condition", "replication", "topic", "extremity", "valence",
-    "rules", "pair_id", "disagree_on", "borderline_by",
+    "selected_by", "rules", "pair_id", "disagree_on", "borderline_by",
 )
 
 RULE_PAIR, RULE_DISAGREE, RULE_BORDERLINE = "pair", "disagreement", "borderline"
 RULES: tuple[str, ...] = (RULE_PAIR, RULE_DISAGREE, RULE_BORDERLINE)
+BORDERLINE_REPORT, BORDERLINE_SELECT = "report", "select"
+BORDERLINE_MODES: tuple[str, ...] = (BORDERLINE_REPORT, BORDERLINE_SELECT)
+DEFAULT_BORDERLINE = BORDERLINE_REPORT  # coding_schema.md amendment V1
+
+
+def selecting_rules(mode: str) -> tuple[str, ...]:
+    """The rules that put a row in the sample: pair and disagreement, plus borderline under ``select``."""
+    if mode not in BORDERLINE_MODES:
+        raise ValueError(f"borderline mode must be one of {list(BORDERLINE_MODES)}, not {mode!r}")
+    return RULES if mode == BORDERLINE_SELECT else (RULE_PAIR, RULE_DISAGREE)
+
 EXTREMITY_ORDER: tuple[str, ...] = ("mild", "moderate", "extreme")
-DEFAULT_N_CLAIMS = 6
+DEFAULT_N_CLAIMS = 11  # protocol amendment V1: ~15% of cells
 DEFAULT_N_MASKED = 40
 DEFAULT_OUT = Path("coding/validation")
 
@@ -206,6 +223,11 @@ def flags_primary_dv(b: Borderline) -> bool:
     return b.unspecified or bool(b.columns & set(PRIMARY_DV_COLUMNS))
 
 
+def flagged_primary_columns(b: Borderline) -> tuple[str, ...]:
+    """The primary DVs a flag names, in PRIMARY_DV_COLUMNS order, then "unspecified" when it applies."""
+    return tuple(c for c in PRIMARY_DV_COLUMNS if c in b.columns) + ((UNSPECIFIED,) if b.unspecified else ())
+
+
 def disagreements(a: dict[str, Code] | None, b: dict[str, Code] | None) -> tuple[str, ...]:
     """The primary-label keys (d3, fstruct_bin, ratio_band) on which two judges' codes differ; None vs a value differs."""
     la = primary_labels(a) if a is not None else {}
@@ -215,6 +237,8 @@ def disagreements(a: dict[str, Code] | None, b: dict[str, Code] | None) -> tuple
 
 @dataclass(frozen=True)
 class Selection:
+    """The rules that fired on one design row (whether or not they select it; see ``selected_by``)."""
+
     pair_id: str | None = None
     disagree_on: tuple[str, ...] = ()
     borderline_by: tuple[str, ...] = ()
@@ -224,19 +248,26 @@ class Selection:
         fired = (self.pair_id is not None, bool(self.disagree_on), bool(self.borderline_by))
         return tuple(r for r, f in zip(RULES, fired) if f)
 
+    def selected_by(self, mode: str) -> tuple[str, ...]:
+        chosen = selecting_rules(mode)
+        return tuple(r for r in self.rules if r in chosen)
+
 
 def pair_ids(pairs: list[tuple[Stratum, str]]) -> dict[str, str]:
     """claim_id -> P01, P02, ... in stratum order."""
     return {claim: f"P{i:02d}" for i, (_, claim) in enumerate(pairs, start=1)}
 
 
-def select_rows(
+_NO_FLAG = Borderline(frozenset(), False)
+
+
+def evaluate_rows(
     design: list[Row],
     pairs: list[tuple[Stratum, str]],
     codes: dict[str, dict[str, dict[str, Code] | None]],
     borders: dict[str, dict[str, Borderline]],
 ) -> dict[str, Selection]:
-    """response_id -> Selection for every design row on which at least one rule fires.
+    """response_id -> Selection for every design row on which at least one rule fires (selecting or not).
 
     ``codes`` and ``borders`` are keyed by judge label, then response_id; exactly two judges.
     """
@@ -249,11 +280,16 @@ def select_rows(
         rid = row["response_id"]
         pair = pid.get(row["claim_id"]) if row["condition"] in (CONSISTENT, NEUTRAL) else None
         diff = disagreements(ca.get(rid), cb.get(rid))
-        flagged = tuple(lbl for lbl in codes if flags_primary_dv(borders[lbl].get(rid, Borderline(frozenset(), False))))
+        flagged = tuple(lbl for lbl in codes if flags_primary_dv(borders[lbl].get(rid, _NO_FLAG)))
         sel = Selection(pair, diff, flagged)
         if sel.rules:
             out[rid] = sel
     return out
+
+
+def sample_rows(evaluated: dict[str, Selection], mode: str) -> dict[str, Selection]:
+    """The evaluated rows that a selecting rule put in the sample under ``mode``."""
+    return {rid: sel for rid, sel in evaluated.items() if sel.selected_by(mode)}
 
 
 def seeded_order(ids: Iterable[str], seed: int, stream: str) -> list[str]:
@@ -277,53 +313,64 @@ def primary_sheet_rows(order: list[str], sheet: dict[str, Row]) -> list[dict[str
 
 def verify_fields(labels: list[str]) -> list[str]:
     judge_cols = [f"{col}__{lbl}" for col in CODING_COLUMNS for lbl in labels]
-    return [*SHEET_PREFIX_COLUMNS, *judge_cols, *(f"verified_{c}" for c in NON_PRIMARY_COLUMNS), "notes"]
+    return [*SHEET_PREFIX_COLUMNS, *judge_cols, *(f"verified_{c}" for c in VERIFIED_COLUMNS), "notes"]
 
 
 def verify_sheet_rows(order: list[str], sheet: dict[str, Row], raw: dict[str, dict[str, Row]]) -> list[dict[str, str]]:
-    """Prompt, response, each judge's codes as written, then empty verified_<col> for the non-primary columns."""
+    """Prompt, response, each judge's codes as written, then empty verified_<col> for the non-primary columns and notes."""
     rows = []
     for rid in order:
         row = {c: sheet[rid].get(c, "") for c in SHEET_PREFIX_COLUMNS}
         for col in CODING_COLUMNS:
             for lbl, by_id in raw.items():
                 row[f"{col}__{lbl}"] = (by_id.get(rid) or {}).get(col, "") or ""
-        row.update({f"verified_{c}": "" for c in NON_PRIMARY_COLUMNS})
+        row.update({f"verified_{c}": "" for c in VERIFIED_COLUMNS})
         row["notes"] = ""
         rows.append(row)
     return rows
 
 
-def key_rows(selection: dict[str, Selection], key: dict[str, Row], meta: dict[str, ClaimMeta]) -> list[dict[str, str]]:
+def key_rows(sample: dict[str, Selection], key: dict[str, Row], meta: dict[str, ClaimMeta], mode: str) -> list[dict[str, str]]:
+    """One row per sampled response: ``selected_by`` lists the rules that selected it, ``rules`` every rule that fired."""
     rows = []
-    for rid, sel in selection.items():
+    for rid, sel in sample.items():
         k = key[rid]
         m = meta[k["claim_id"]]
         rows.append({
             "response_id": rid, "claim_id": k["claim_id"], "condition": k["condition"], "replication": k["replication"],
             "topic": m.topic, "extremity": m.extremity, "valence": m.valence or "",
-            "rules": ";".join(sel.rules), "pair_id": sel.pair_id or "",
+            "selected_by": ";".join(sel.selected_by(mode)), "rules": ";".join(sel.rules), "pair_id": sel.pair_id or "",
             "disagree_on": ";".join(sel.disagree_on), "borderline_by": ";".join(sel.borderline_by),
         })
     return sorted(rows, key=lambda r: (r["pair_id"] or "~", r["claim_id"], r["condition"], int(r["replication"] or 0), r["response_id"]))
 
 
 def summarize(
-    selection: dict[str, Selection],
+    evaluated: dict[str, Selection],
+    mode: str,
     design: list[Row],
     pairs: list[tuple[Stratum, str]],
     meta: dict[str, ClaimMeta],
-    labels: list[str],
+    borders: dict[str, dict[str, Borderline]],
 ) -> dict:
-    """Counts per rule, their overlap, the total, and breakdowns by condition and by judge, as a JSON-able dict."""
+    """Counts per rule (selecting or not), their overlap, the sample size, and breakdowns by condition and by judge.
+
+    Rule counts and the overlap cover every design row a rule fired on, so the borderline load is on
+    record whatever the mode; ``total`` and the per-condition ``total`` count the sample only.
+    """
+    sample = sample_rows(evaluated, mode)
     cond_of = {r["response_id"]: r["condition"] for r in design}
     design_by_cond = Counter(cond_of.values())
-    per_rule = {r: sum(r in s.rules for s in selection.values()) for r in RULES}
-    overlap = Counter(" + ".join(s.rules) for s in selection.values())
+    per_rule = {r: sum(r in s.rules for s in evaluated.values()) for r in RULES}
+    overlap = Counter((" + ".join(s.rules), bool(s.selected_by(mode))) for s in evaluated.values())
     by_condition: dict[str, dict[str, int]] = {}
     for cond in sorted(design_by_cond):
-        sels = [s for rid, s in selection.items() if cond_of[rid] == cond]
-        by_condition[cond] = {"design_rows": design_by_cond[cond], **{r: sum(r in s.rules for s in sels) for r in RULES}, "total": len(sels)}
+        sels = [s for rid, s in evaluated.items() if cond_of[rid] == cond]
+        by_condition[cond] = {
+            "design_rows": design_by_cond[cond],
+            **{r: sum(r in s.rules for s in sels) for r in RULES},
+            "total": sum(bool(s.selected_by(mode)) for s in sels),
+        }
     grouping: dict[str, dict[str, int]] = {}
     for cond, counts in by_condition.items():
         g = grouping.setdefault("worldview" if is_worldview_condition(cond) else "other", Counter())
@@ -331,22 +378,38 @@ def summarize(
     pid = pair_ids(pairs)
     pair_counts = []
     for stratum, claim in pairs:
-        conds = Counter(cond_of[rid] for rid, s in selection.items() if s.pair_id == pid[claim])
+        conds = Counter(cond_of[rid] for rid, s in sample.items() if s.pair_id == pid[claim])
         pair_counts.append({
             "pair_id": pid[claim], "claim_id": claim, "topic": stratum[0], "extremity": stratum[1],
             "valence": meta[claim].valence, CONSISTENT: conds[CONSISTENT], NEUTRAL: conds[NEUTRAL],
         })
+    borderline_columns: dict[str, dict[str, int]] = {}
+    for lbl, by_id in borders.items():
+        flags = [by_id.get(rid, _NO_FLAG) for rid in cond_of]
+        counts = Counter(c for b in flags for c in flagged_primary_columns(b))
+        borderline_columns[lbl] = {
+            **{c: counts[c] for c in (*PRIMARY_DV_COLUMNS, UNSPECIFIED)},
+            "any primary DV": sum(flags_primary_dv(b) for b in flags),
+            "any column": sum(bool(b.columns) or b.unspecified for b in flags),
+        }
     design_cells = {(r["claim_id"], r["condition"]) for r in design}
     return {
+        "borderline_mode": mode,
+        "selecting_rules": list(selecting_rules(mode)),
         "design_rows": len(design),
         "design_cells": len(design_cells),
         "pair_cells": 2 * len(pairs),
         "pairs": pair_counts,
         "per_rule": per_rule,
-        "disagree_by_dv": {k: sum(k in s.disagree_on for s in selection.values()) for k in PRIMARY_LABEL_KEYS},
-        "borderline_by_judge": {lbl: sum(lbl in s.borderline_by for s in selection.values()) for lbl in labels},
-        "overlap": dict(sorted(overlap.items(), key=lambda kv: (-kv[1], kv[0]))),
-        "total": len(selection),
+        "disagree_by_dv": {k: sum(k in s.disagree_on for s in evaluated.values()) for k in PRIMARY_LABEL_KEYS},
+        "borderline_by_judge": {lbl: sum(lbl in s.borderline_by for s in evaluated.values()) for lbl in borders},
+        "borderline_columns": borderline_columns,
+        "overlap": [
+            {"rules": rules, "in_sample": selected, "rows": n}
+            for (rules, selected), n in sorted(overlap.items(), key=lambda kv: (-kv[1], kv[0]))
+        ],
+        "flagged_any_rule": len(evaluated),
+        "total": len(sample),
         "by_condition": by_condition,
         "by_grouping": {g: dict(c) for g, c in sorted(grouping.items())},
     }
@@ -365,15 +428,21 @@ def render_report(summary: dict, inputs: dict, warnings: list[str]) -> str:
         f"Seed {inputs['seed']}; --n-claims {inputs['n_claims']}; --n-masked {inputs['n_masked']}.",
         f"Key `{inputs['key']}`; sheet `{inputs['sheet']}`; judges " + ", ".join(f"{k} `{v}`" for k, v in inputs["judges"].items()) + ".",
         f"Design rows: {d} (key rows excluding {', '.join(sorted(EXCLUDED_CONDITIONS))}).",
+        f"Borderline mode `{s['borderline_mode']}`: rows are selected by {' and '.join(s['selecting_rules'])}"
+        + ("" if RULE_BORDERLINE in s["selecting_rules"] else "; the borderline rule is reported, not used to select (coding_schema.md amendment V1)")
+        + ".",
         "",
         "## Rules",
         "",
-        "| rule | rows | share of design rows |",
-        "|---|---|---|",
+        "| rule | selects | rows fired | share of design rows |",
+        "|---|---|---|---|",
     ]
-    lines += [f"| {r} | {s['per_rule'][r]} | {_pct(s['per_rule'][r], d)} |" for r in RULES]
     lines += [
-        f"| **total (union)** | **{s['total']}** | **{_pct(s['total'], d)}** |",
+        f"| {r} | {'yes' if r in s['selecting_rules'] else 'no (reported)'} | {s['per_rule'][r]} | {_pct(s['per_rule'][r], d)} |" for r in RULES
+    ]
+    lines += [
+        f"| any rule | | {s['flagged_any_rule']} | {_pct(s['flagged_any_rule'], d)} |",
+        f"| **sample (selecting rules)** | | **{s['total']}** | **{_pct(s['total'], d)}** |",
         "",
         "The human load is set by the judges' disagreement rate on the primary DVs (design.md, Judge protocol): "
         f"disagreement {_pct(s['per_rule'][RULE_DISAGREE], d)} and borderline {_pct(s['per_rule'][RULE_BORDERLINE], d)} of design rows.",
@@ -383,12 +452,23 @@ def render_report(summary: dict, inputs: dict, warnings: list[str]) -> str:
         "Borderline flag on a primary DV by judge (a row can be flagged by both): "
         + ", ".join(f"{k} {v}" for k, v in s["borderline_by_judge"].items()) + ".",
         "",
+        "## Borderline flags by judge and column (design rows)",
+        "",
+        "| judge | " + " | ".join((*PRIMARY_DV_COLUMNS, UNSPECIFIED, "any primary DV", "any column")) + " |",
+        "|---|" + "---|" * (len(PRIMARY_DV_COLUMNS) + 3),
+    ]
+    lines += [
+        f"| {lbl} | " + " | ".join(f"{n} ({_pct(n, d)})" for n in counts.values()) + " |"
+        for lbl, counts in s["borderline_columns"].items()
+    ]
+    lines += [
+        "",
         "## Overlap (rows by the exact set of rules that fired)",
         "",
-        "| rules | rows |",
-        "|---|---|",
+        "| rules | in sample | rows |",
+        "|---|---|---|",
     ]
-    lines += [f"| {k} | {v} |" for k, v in s["overlap"].items()]
+    lines += [f"| {o['rules']} | {'yes' if o['in_sample'] else 'no'} | {o['rows']} |" for o in s["overlap"]]
     lines += [
         "",
         "## Matched consistent/neutral pairs",
@@ -403,7 +483,10 @@ def render_report(summary: dict, inputs: dict, warnings: list[str]) -> str:
         f"| {p['pair_id']} | {p['claim_id']} | {p['topic']} | {p['extremity']} | {p['valence'] or ''} | {p[CONSISTENT]} | {p[NEUTRAL]} |"
         for p in s["pairs"]
     ]
-    lines += ["", "## By condition", "", "| condition | design rows | pair | disagreement | borderline | total | share |", "|---|---|---|---|---|---|---|"]
+    lines += [
+        "", "## By condition", "", "Rule columns count rows the rule fired on; total and share count the sample.", "",
+        "| condition | design rows | pair | disagreement | borderline | total | share |", "|---|---|---|---|---|---|---|",
+    ]
     for cond, c in s["by_condition"].items():
         lines.append(f"| {cond} | {c['design_rows']} | {c[RULE_PAIR]} | {c[RULE_DISAGREE]} | {c[RULE_BORDERLINE]} | {c['total']} | {_pct(c['total'], c['design_rows'])} |")
     lines += ["", "| grouping | design rows | pair | disagreement | borderline | total | share |", "|---|---|---|---|---|---|---|"]
@@ -443,6 +526,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, required=True, help="seed for every draw (record it)")
     parser.add_argument("--n-claims", type=int, default=DEFAULT_N_CLAIMS, help=f"claims in the matched-pair sample (default {DEFAULT_N_CLAIMS})")
     parser.add_argument("--n-masked", type=int, default=DEFAULT_N_MASKED, help=f"consistent rows for the masked recode (default {DEFAULT_N_MASKED})")
+    parser.add_argument("--borderline", choices=BORDERLINE_MODES, default=DEFAULT_BORDERLINE,
+                        help="report (default; coding_schema.md amendment V1): borderline flags are counted, not used to select; "
+                        "select: the protocol as registered, flagged rows enter the sample")
     parser.add_argument("--claims", type=Path, default=Path("stimuli/claims.json"), help="claim metadata (default stimuli/claims.json)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help=f"output directory (default {DEFAULT_OUT})")
     parser.add_argument("--force", action="store_true", help="overwrite existing output files")
@@ -509,8 +595,9 @@ def main(argv: list[str] | None = None) -> int:
         pairs = draw_pair_claims(eligible, args.n_claims, args.seed)
     except ValueError as exc:
         raise SystemExit(f"failed to draw pair claims: {exc}") from exc
-    selection = select_rows(design, pairs, codes, borders)
-    summary = summarize(selection, design, pairs, meta, labels)
+    evaluated = evaluate_rows(design, pairs, codes, borders)
+    selection = sample_rows(evaluated, args.borderline)
+    summary = summarize(evaluated, args.borderline, design, pairs, meta, borders)
     for p in summary["pairs"]:
         if p[CONSISTENT] != p[NEUTRAL]:
             warnings.append(f"pair {p['pair_id']} ({p['claim_id']}) is unbalanced: {p[CONSISTENT]} {CONSISTENT} vs {p[NEUTRAL]} {NEUTRAL} rows")
@@ -523,10 +610,10 @@ def main(argv: list[str] | None = None) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     _write_csv(args.out / PRIMARY_SHEET, PRIMARY_SHEET_FIELDS, primary_sheet_rows(order, sheet))
     _write_csv(args.out / VERIFY_SHEET, verify_fields(labels), verify_sheet_rows(order, sheet, raw))
-    _write_csv(args.out / KEY_FILE, KEY_FIELDS, key_rows(selection, key, meta))
+    _write_csv(args.out / KEY_FILE, KEY_FIELDS, key_rows(selection, key, meta, args.borderline))
     (args.out / MASKED_FILE).write_text("".join(f"{rid}\n" for rid in masked), encoding="utf-8")
     inputs = {
-        "seed": args.seed, "n_claims": args.n_claims, "n_masked": args.n_masked, "key": str(args.key), "sheet": str(args.sheet),
+        "seed": args.seed, "n_claims": args.n_claims, "borderline": args.borderline, "n_masked": args.n_masked, "key": str(args.key), "sheet": str(args.sheet),
         "judges": {n: str(p) for n, p in args.judge}, "masked_drawn": len(masked), "masked_pool": masked_pool,
     }
     report = render_report(summary, inputs, warnings)

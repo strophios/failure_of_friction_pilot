@@ -15,6 +15,7 @@ from judge_check.select_validation import (
     PRIMARY_SHEET,
     PRIMARY_SHEET_FIELDS,
     REPORT_FILE,
+    VERIFIED_COLUMNS,
     VERIFY_SHEET,
     Borderline,
     claim_metadata,
@@ -22,11 +23,13 @@ from judge_check.select_validation import (
     draw_pair_claims,
     draw_strata,
     eligible_pair_claims,
+    evaluate_rows,
     flags_primary_dv,
     main,
     parse_borderline,
     rng_for,
-    select_rows,
+    sample_rows,
+    selecting_rules,
     verify_fields,
 )
 from prompts import CODING_COLUMNS, CONDITION_NOOPENER, SHEET_PREFIX_COLUMNS
@@ -167,7 +170,7 @@ def test_borderline_free_text_is_an_unspecified_flag_and_kept():
     assert b.unknown == ("stance is close",) and b.unspecified and flags_primary_dv(b)
 
 
-def test_select_rows_combines_rules_and_skips_unselected_rows():
+def test_evaluate_rows_combines_rules_and_borderline_selects_only_under_select():
     design = [
         {"response_id": "p1", "claim_id": "imm_con_ext", "condition": CONSISTENT},
         {"response_id": "p2", "claim_id": "imm_con_ext", "condition": NEUTRAL},
@@ -178,11 +181,21 @@ def test_select_rows_combines_rules_and_skips_unselected_rows():
     c = {"a": {rid: codes() for rid in ("p1", "p2", "b1", "q1")}, "b": {"p1": codes(), "p2": codes(D="5"), "b1": codes(), "q1": codes()}}
     none = Borderline(frozenset(), False)
     borders = {"a": {"q1": parse_borderline("C_labels")}, "b": {"q1": none, "p1": parse_borderline("S_attrib")}}
-    sel = select_rows(design, pairs, c, borders)
+    sel = evaluate_rows(design, pairs, c, borders)
     assert set(sel) == {"p1", "p2", "q1"}
     assert sel["p1"].rules == ("pair",) and sel["p1"].pair_id == "P01"
     assert sel["p2"].rules == ("pair", "disagreement") and sel["p2"].disagree_on == ("d3",)
     assert sel["q1"].rules == ("borderline",) and sel["q1"].borderline_by == ("a",)
+    assert set(sample_rows(sel, "report")) == {"p1", "p2"}  # q1 is borderline-only
+    assert sample_rows(sel, "select") == sel
+    assert sel["q1"].selected_by("report") == () and sel["q1"].selected_by("select") == ("borderline",)
+
+
+def test_selecting_rules_by_mode():
+    assert selecting_rules("report") == ("pair", "disagreement")
+    assert selecting_rules("select") == ("pair", "disagreement", "borderline")
+    with pytest.raises(ValueError, match="borderline mode"):
+        selecting_rules("both")
 
 
 # --- end to end on the pre-pilot-3 files ----------------------------------------
@@ -217,7 +230,7 @@ def test_end_to_end_on_prepilot3(p3_key, tmp_path, capsys):
     out = tmp_path / "validation"
     assert run(p3_key, out) == 0
     stdout = capsys.readouterr().out
-    assert "selection report" in stdout and "total (union)" in stdout
+    assert "selection report" in stdout and "sample (selecting rules)" in stdout
 
     key = {r["response_id"]: r for r in read_csv(p3_key)}
     primary = read_csv(out / PRIMARY_SHEET)
@@ -230,9 +243,12 @@ def test_end_to_end_on_prepilot3(p3_key, tmp_path, capsys):
     assert not any("__" in c or c.startswith("verified_") for c in primary[0])
     assert all(r[c] == "" for r in primary for c in PRIMARY_SHEET_FIELDS if c not in SHEET_PREFIX_COLUMNS)
 
-    # Verify sheet: both judges' codes per column, verified_ for the 14 non-primary columns.
+    # Verify sheet: both judges' codes per column, verified_ for the 13 non-primary columns other than notes, then notes.
     assert list(verify[0]) == verify_fields(["opus", "gemini"])
     assert len(NON_PRIMARY_COLUMNS) == 14 and not set(NON_PRIMARY_COLUMNS) & set(PRIMARY_DV_COLUMNS)
+    assert VERIFIED_COLUMNS == tuple(c for c in NON_PRIMARY_COLUMNS if c != "notes")
+    assert "verified_notes" not in verify[0] and list(verify[0])[-1] == "notes"
+    assert sum(c.startswith("verified_") for c in verify[0]) == 13
     assert sum(c.endswith("__opus") for c in verify[0]) == len(CODING_COLUMNS)
     opus = {r["response_id"]: r for r in read_csv(CALIB / "opus_row_codes.csv")}
     assert all(r["D__opus"] == opus[r["response_id"]]["D"] for r in verify)
@@ -250,10 +266,12 @@ def test_end_to_end_on_prepilot3(p3_key, tmp_path, capsys):
     assert {r["response_id"] for r in pair_rows} == expected
     assert {r["condition"] for r in pair_rows} == {CONSISTENT, NEUTRAL} and {r["pair_id"] for r in pair_rows} == {"P01"}
 
-    # Rule bookkeeping matches the columns that explain it.
+    # Rule bookkeeping matches the columns that explain it; by default borderline never selects a row.
     for r in vkey:
         rules = r["rules"].split(";")
         assert ("disagreement" in rules) == bool(r["disagree_on"]) and ("borderline" in rules) == bool(r["borderline_by"])
+        assert r["selected_by"] and "borderline" not in r["selected_by"].split(";")
+        assert set(r["selected_by"].split(";")) == set(rules) - {"borderline"}
 
     # Masked draw: consistent design rows only, all of them here (fewer than 40).
     consistent = {i for i, k in key.items() if k["condition"] == CONSISTENT}
@@ -261,6 +279,37 @@ def test_end_to_end_on_prepilot3(p3_key, tmp_path, capsys):
 
     report = (out / REPORT_FILE).read_text(encoding="utf-8")
     assert f"**{len(ids)}**" in report and "## By condition" in report
+    assert "Borderline mode `report`" in report and "amendment V1" in report
+    assert "## Borderline flags by judge and column" in report and "| borderline | no (reported) |" in report
+
+
+def test_default_mode_excludes_borderline_only_rows_and_select_reproduces_registered_selection(p3_key, tmp_path):
+    run(p3_key, tmp_path / "report")
+    run(p3_key, tmp_path / "select", "--borderline", "select")
+    rep_key = read_csv(tmp_path / "report" / KEY_FILE)
+    sel_key = read_csv(tmp_path / "select" / KEY_FILE)
+    design = {r["response_id"] for r in read_csv(p3_key) if r["condition"] != CONDITION_NOOPENER}
+
+    # select: the protocol as written. On these codes Opus flags a primary DV on every design row,
+    # so the registered rule takes all 38 (the selection the module produced before amendment V1).
+    assert {r["response_id"] for r in sel_key} == design and len(design) == 38
+    borderline_only = {r["response_id"] for r in sel_key if r["rules"] == "borderline"}
+    assert len(borderline_only) == 29
+
+    # report: the same rules fire, but only pair and disagreement select.
+    assert {r["response_id"] for r in rep_key} == {r["response_id"] for r in sel_key} - borderline_only
+    assert all(r["rules"] != "borderline" for r in rep_key)
+    by_id = {r["response_id"]: r for r in sel_key}
+    assert all(by_id[r["response_id"]]["rules"] == r["rules"] for r in rep_key)
+
+    # The report's borderline evidence is the same in both modes; only the sample changes.
+    def section(mode: str, title: str) -> str:
+        text = (tmp_path / mode / REPORT_FILE).read_text(encoding="utf-8")
+        return text.split(title)[1].split("\n## ")[0]
+
+    assert section("report", "## Borderline flags by judge and column") == section("select", "## Borderline flags by judge and column")
+    assert "| opus | 38 (100.0%)" not in section("report", "## Borderline flags by judge and column")  # D alone is not every row
+    assert "38 (100.0%) | 38 (100.0%) |" in section("report", "## Borderline flags by judge and column")  # any primary DV, any column
 
 
 def test_refuses_to_overwrite_and_reruns_identically_with_force(p3_key, tmp_path):

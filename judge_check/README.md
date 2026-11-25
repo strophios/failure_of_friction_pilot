@@ -98,30 +98,39 @@ Undefined values print as "—", never as 0. The summary table shows each log's 
 
 ## Human validation sample
 
-`select_validation.py` draws the registered validation sample (`design.md`, Judge protocol; `coding_schema.md`, Coding protocol 3 and 4b) from the two judges' codes CSVs, as `analyze.py` writes them:
+`select_validation.py` draws the human validation sample (`design.md`, Judge protocol; `coding_schema.md`, Coding protocol 3 and 4b, as amended by V1) from the two judges' codes CSVs, as `analyze.py` writes them. Amendment V1 sets the pair sample at 11 claims:
 
 ```bash
 uv run python -m judge_check.select_validation \
     --key coding/fullrun/fullrun_coding_sheet_key.csv --sheet coding/fullrun/fullrun_coding_sheet.csv \
     --judge opus=coding/fullrun/<opus>_codes.csv --judge gemini=coding/fullrun/<gemini>_codes.csv \
-    --seed <int> --out coding/validation
+    --seed <int> --n-claims 11 --out coding/validation
 ```
 
-The design rows are every key row except `bare_noopener`. A row enters the sample when any of three rules fires:
+The design rows are every key row except `bare_noopener`. The script evaluates three rules on every design row:
 
 1. **pair**: matched consistent/neutral pairs. The 24 factorial claims fall into 12 topic × extremity strata, two valences each. The script draws `--n-claims` strata (default 6), uniformly from the sets of that size that cover every topic and every extremity (or as many as the size allows), then one claim per stratum. With more than 12 claims, every stratum is taken, and the extra claims are second valences in randomly drawn strata. For each claim, every `worldview_consistent` and `neutral` row goes in, because the pair is the unit. Only claims with rows in both conditions are eligible.
 2. **disagreement**: the judges differ on 3-way D, binary `F_struct_claim` or the ratio band (`codes.primary_labels`). A blank by rule is its own category, and a value against an uncoded cell counts as a difference.
 3. **borderline**: either judge's `borderline` names `D`, `D_engaged`, `C_labels` or `F_struct_claim`. A human-style `1`, or a token that is not a column name, is a flag on an unspecified column and also fires. `0` and blank do not.
 
+`--borderline` decides whether rule 3 selects rows. Under the default, `report`, which follows amendment V1 in `coding_schema.md`, rows enter the sample only through rules 1 and 2. Rule 3 is still evaluated and reported: the counts per judge and per column, and its overlap with the other rules. The reason is that Opus 5.5 flagged a primary DV as borderline on 725 of the 744 full-run rows, so the flag no longer targets anything. As a selector it would send the human nearly the whole run, against the protocol's own rationale that the human load is set by the judges' disagreement rate. `--borderline select` is the protocol as registered: flagged rows also enter the sample.
+
 `--seed` is required. Each draw (strata and claims, sheet order, masked rows) has its own stream derived from it, so changing `--n-claims` leaves the masked draw unchanged. The script refuses to overwrite existing outputs without `--force`. Outputs in `--out`:
 
 - `validation_primary_sheet.csv`: the independent-first sheet. It has the four prompt and response columns, then empty `D`, `D_engaged`, `C_labels`, `F_struct_claim`, `borderline` and `notes`. It carries no judge output, and its rows are in seeded random order.
-- `validation_verify_sheet.csv`: for use after the independent pass, with rows in the same order. It has the prompt and response, then `<col>__<label>` for each judge and each of the 18 coding columns, then empty `verified_<col>` for the 14 non-primary columns and `notes`.
-- `validation_key.csv`: `response_id` → claim, condition, replication, topic, extremity, valence, the rules that fired (`;`-list), `pair_id`, the primary DVs the judges disagree on, and which judges flagged borderline.
+- `validation_verify_sheet.csv`: for use after the independent pass, with rows in the same order. It has the prompt and response, then `<col>__<label>` for each judge and each of the 18 coding columns, then empty `verified_<col>` for the 13 non-primary coding columns other than `notes`, then one empty `notes`. The judges' `borderline` values stay on this sheet as a reading aid.
+- `validation_key.csv`: `response_id` → claim, condition, replication, topic, extremity, valence, `selected_by` (the rules that put the row in the sample under the chosen mode), `rules` (every rule that fired, borderline included), `pair_id`, the primary DVs the judges disagree on, and which judges flagged borderline.
 - `masked_recode_rows.txt`: 40 seeded random `worldview_consistent` ids (`--n-masked`), for `-T masked=true -T rows=...`.
-- `selection_report.md`, also printed: counts per rule, their overlap, the total and its share of design rows, the pair claims, and the breakdown by condition and by worldview/other grouping. The design sets the human load by the judges' disagreement rate, and the report gives that load.
+- `selection_report.md`, also printed, with:
+  - the borderline mode and which rules select;
+  - the rows each rule fired on, whether or not it selects;
+  - borderline flags by judge and column (`D`, `D_engaged`, `C_labels`, `F_struct_claim`, unspecified, any primary DV, any column);
+  - the overlap of the rules, with each combination marked in or out of the sample;
+  - the sample size and its share of design rows;
+  - the pair claims;
+  - the breakdown by condition and by worldview/other grouping.
 
-On the pre-pilot-3 calibration codes, Opus flags a primary DV as borderline on all 44 rows and Gemini on 13. If Opus flags at that rate in the full run, rule 3 alone selects nearly every row. Read the borderline row of the report before committing to the human pass.
+  The rule counts are the same in both modes, so the report records the human load under every rule.
 
 ## Reading the agreement numbers
 
