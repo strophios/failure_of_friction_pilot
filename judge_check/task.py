@@ -48,13 +48,17 @@ def _schema(columns: tuple[str, ...], chunked: bool) -> dict[str, Any]:
 
 
 def parse_completion(completion: str) -> dict[str, Any]:
-    """The reply's JSON object: whole-text parse first, then the first decodable object (fences, preamble tolerated)."""
+    """The reply's JSON object: whole-text parse first, then the first decodable object (fences, preamble tolerated).
+
+    ``strict=False`` accepts raw control characters inside strings (a newline in a notes field is a
+    formatting defect, not a reason to lose the row's codes).
+    """
     text = completion.strip()
     try:
-        payload = json.loads(text)
+        payload = json.loads(text, strict=False)
     except json.JSONDecodeError:
         payload = None
-        decoder = json.JSONDecoder()
+        decoder = json.JSONDecoder(strict=False)
         for i, ch in enumerate(text):
             if ch == "{":
                 try:

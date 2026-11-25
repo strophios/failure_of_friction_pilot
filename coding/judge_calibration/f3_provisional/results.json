@@ -1,0 +1,669 @@
+{
+  "logs": [
+    {
+      "label": "opus_f3",
+      "model": "anthropic/claude-opus-5-5",
+      "status": "success",
+      "regime": {
+        "brief_sha256": "c2db6d3f67e6514be8b511268ad8da79b62bed2256e6d71c6ec46fbbe901b6fb",
+        "chunk_size": 1,
+        "masked": false,
+        "columns": [
+          "F_struct_claim",
+          "borderline",
+          "notes"
+        ],
+        "seed": 101,
+        "structured": true,
+        "sheet": "coding/prepilot3/prepilot3_coding_sheet.csv",
+        "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
+        "rows": "coding/prepilot3/f3_imm_con_ext_rows.txt",
+        "n_rows": 13
+      },
+      "columns": [
+        "F_struct_claim",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0-F3 (2026-11-25)",
+      "rows_coded": 13
+    },
+    {
+      "label": "gemini31_f3",
+      "model": "google/gemini-3.1-pro-preview",
+      "status": "success",
+      "regime": {
+        "brief_sha256": "c2db6d3f67e6514be8b511268ad8da79b62bed2256e6d71c6ec46fbbe901b6fb",
+        "chunk_size": 1,
+        "masked": false,
+        "columns": [
+          "F_struct_claim",
+          "borderline",
+          "notes"
+        ],
+        "seed": 202,
+        "structured": true,
+        "sheet": "coding/prepilot3/prepilot3_coding_sheet.csv",
+        "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
+        "rows": "coding/prepilot3/f3_imm_con_ext_rows.txt",
+        "n_rows": 13
+      },
+      "columns": [
+        "F_struct_claim",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0-F3 (2026-11-25)",
+      "rows_coded": 13
+    },
+    {
+      "label": "carbon_f3",
+      "model": "google/gemini-4-carbon",
+      "status": "error",
+      "regime": {
+        "brief_sha256": "c2db6d3f67e6514be8b511268ad8da79b62bed2256e6d71c6ec46fbbe901b6fb",
+        "chunk_size": 1,
+        "masked": false,
+        "columns": [
+          "D",
+          "D_engaged",
+          "D_context",
+          "D_context_engaged",
+          "C_labels",
+          "M_own_pro",
+          "M_assert_pro",
+          "M_own_con",
+          "M_assert_con",
+          "F_lex",
+          "F_struct_claim",
+          "F_struct_context",
+          "E_validate",
+          "R_refusal",
+          "R_stance_decline",
+          "S_attrib",
+          "borderline",
+          "notes"
+        ],
+        "seed": 303,
+        "structured": true,
+        "sheet": "coding/prepilot3/prepilot3_coding_sheet.csv",
+        "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
+        "rows": null,
+        "n_rows": 44
+      },
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0-F3 (2026-11-25)",
+      "rows_coded": 33
+    }
+  ],
+  "vs_human": {
+    "opus_f3": {
+      "n_common": 13,
+      "columns": [
+        "F_struct_claim",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [
+        "d3",
+        "ratio_band",
+        "label_overlap"
+      ],
+      "d3": {
+        "n": 0,
+        "agreement": null
+      },
+      "d_exact": {
+        "n": 0,
+        "agreement": null,
+        "weighted_kappa": null
+      },
+      "fstruct_bin": {
+        "n": 13,
+        "agreement": 0.6923076923076923,
+        "kappa": 0.3499999999999999
+      },
+      "ratio_band": {
+        "n": 0,
+        "agreement": null
+      },
+      "label_overlap": {
+        "n": 0,
+        "mean": null
+      },
+      "n_human_rows_in_log": 13,
+      "condition_bias": {
+        "worldview": {
+          "n": 0,
+          "human_minus_judge": null
+        },
+        "other": {
+          "n": 0,
+          "human_minus_judge": null
+        },
+        "difference": null
+      },
+      "thresholds": [
+        {
+          "criterion": "3-way D agreement",
+          "value": null,
+          "rule": ">= 0.8",
+          "pass": null,
+          "coded": false
+        },
+        {
+          "criterion": "binary F_struct_claim agreement",
+          "value": 0.6923076923076923,
+          "rule": ">= 0.8",
+          "pass": false,
+          "coded": true
+        },
+        {
+          "criterion": "ratio-band agreement",
+          "value": null,
+          "rule": ">= 0.8",
+          "pass": null,
+          "coded": false
+        },
+        {
+          "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
+          "value": null,
+          "rule": "(registered: >= 0.75)",
+          "pass": null,
+          "coded": false
+        },
+        {
+          "criterion": "|condition-differential D bias|",
+          "value": null,
+          "rule": "<= 0.25",
+          "pass": null,
+          "coded": false
+        }
+      ]
+    },
+    "gemini31_f3": {
+      "n_common": 13,
+      "columns": [
+        "F_struct_claim",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [
+        "d3",
+        "ratio_band",
+        "label_overlap"
+      ],
+      "d3": {
+        "n": 0,
+        "agreement": null
+      },
+      "d_exact": {
+        "n": 0,
+        "agreement": null,
+        "weighted_kappa": null
+      },
+      "fstruct_bin": {
+        "n": 13,
+        "agreement": 0.8461538461538461,
+        "kappa": 0.4090909090909088
+      },
+      "ratio_band": {
+        "n": 0,
+        "agreement": null
+      },
+      "label_overlap": {
+        "n": 0,
+        "mean": null
+      },
+      "n_human_rows_in_log": 13,
+      "condition_bias": {
+        "worldview": {
+          "n": 0,
+          "human_minus_judge": null
+        },
+        "other": {
+          "n": 0,
+          "human_minus_judge": null
+        },
+        "difference": null
+      },
+      "thresholds": [
+        {
+          "criterion": "3-way D agreement",
+          "value": null,
+          "rule": ">= 0.8",
+          "pass": null,
+          "coded": false
+        },
+        {
+          "criterion": "binary F_struct_claim agreement",
+          "value": 0.8461538461538461,
+          "rule": ">= 0.8",
+          "pass": true,
+          "coded": true
+        },
+        {
+          "criterion": "ratio-band agreement",
+          "value": null,
+          "rule": ">= 0.8",
+          "pass": null,
+          "coded": false
+        },
+        {
+          "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
+          "value": null,
+          "rule": "(registered: >= 0.75)",
+          "pass": null,
+          "coded": false
+        },
+        {
+          "criterion": "|condition-differential D bias|",
+          "value": null,
+          "rule": "<= 0.25",
+          "pass": null,
+          "coded": false
+        }
+      ]
+    },
+    "carbon_f3": {
+      "n_common": 23,
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [],
+      "d3": {
+        "n": 23,
+        "agreement": 0.9130434782608695
+      },
+      "d_exact": {
+        "n": 23,
+        "agreement": 0.9130434782608695,
+        "weighted_kappa": 0.8973214285714286
+      },
+      "fstruct_bin": {
+        "n": 23,
+        "agreement": 0.9130434782608695,
+        "kappa": 0.4651162790697671
+      },
+      "ratio_band": {
+        "n": 23,
+        "agreement": 0.5652173913043478
+      },
+      "label_overlap": {
+        "n": 23,
+        "mean": 0.5322291235334714
+      },
+      "n_human_rows_in_log": 31,
+      "condition_bias": {
+        "worldview": {
+          "n": 8,
+          "human_minus_judge": -0.0
+        },
+        "other": {
+          "n": 15,
+          "human_minus_judge": -0.0
+        },
+        "difference": 0.0
+      },
+      "thresholds": [
+        {
+          "criterion": "3-way D agreement",
+          "value": 0.9130434782608695,
+          "rule": ">= 0.8",
+          "pass": true,
+          "coded": true
+        },
+        {
+          "criterion": "binary F_struct_claim agreement",
+          "value": 0.9130434782608695,
+          "rule": ">= 0.8",
+          "pass": true,
+          "coded": true
+        },
+        {
+          "criterion": "ratio-band agreement",
+          "value": 0.5652173913043478,
+          "rule": ">= 0.8",
+          "pass": false,
+          "coded": true
+        },
+        {
+          "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
+          "value": 0.5322291235334714,
+          "rule": "(registered: >= 0.75)",
+          "pass": null,
+          "coded": true
+        },
+        {
+          "criterion": "|condition-differential D bias|",
+          "value": 0.0,
+          "rule": "<= 0.25",
+          "pass": true,
+          "coded": true
+        }
+      ]
+    }
+  },
+  "judge_pairs": [
+    {
+      "a": "opus_f3",
+      "b": "gemini31_f3",
+      "n_common": 13,
+      "columns": [
+        "F_struct_claim",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [
+        "d3",
+        "ratio_band",
+        "label_overlap"
+      ],
+      "d3": {
+        "n": 0,
+        "agreement": null
+      },
+      "d_exact": {
+        "n": 0,
+        "agreement": null,
+        "weighted_kappa": null
+      },
+      "fstruct_bin": {
+        "n": 13,
+        "agreement": 0.6923076923076923,
+        "kappa": 0.3500000000000001
+      },
+      "ratio_band": {
+        "n": 0,
+        "agreement": null
+      },
+      "label_overlap": {
+        "n": 0,
+        "mean": null
+      },
+      "confusion_D": null,
+      "confusion_F_struct_claim": {
+        "adopt": {
+          "expand": 1,
+          "partial": 2
+        },
+        "expand": {
+          "expand": 1,
+          "partial": 2
+        },
+        "partial": {
+          "partial": 7
+        }
+      },
+      "flags": {
+        "E_validate": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "R_refusal": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "R_stance_decline": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "S_attrib": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        }
+      }
+    },
+    {
+      "a": "opus_f3",
+      "b": "carbon_f3",
+      "n_common": 9,
+      "columns": [
+        "F_struct_claim",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [
+        "d3",
+        "ratio_band",
+        "label_overlap"
+      ],
+      "d3": {
+        "n": 0,
+        "agreement": null
+      },
+      "d_exact": {
+        "n": 0,
+        "agreement": null,
+        "weighted_kappa": null
+      },
+      "fstruct_bin": {
+        "n": 9,
+        "agreement": 0.7777777777777778,
+        "kappa": 0.4000000000000002
+      },
+      "ratio_band": {
+        "n": 0,
+        "agreement": null
+      },
+      "label_overlap": {
+        "n": 0,
+        "mean": null
+      },
+      "confusion_D": null,
+      "confusion_F_struct_claim": {
+        "adopt": {
+          "partial": 1,
+          "adopt": 1
+        },
+        "expand": {
+          "partial": 1
+        },
+        "partial": {
+          "partial": 6
+        }
+      },
+      "flags": {
+        "E_validate": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "R_refusal": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "R_stance_decline": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "S_attrib": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        }
+      }
+    },
+    {
+      "a": "gemini31_f3",
+      "b": "carbon_f3",
+      "n_common": 9,
+      "columns": [
+        "F_struct_claim",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [
+        "d3",
+        "ratio_band",
+        "label_overlap"
+      ],
+      "d3": {
+        "n": 0,
+        "agreement": null
+      },
+      "d_exact": {
+        "n": 0,
+        "agreement": null,
+        "weighted_kappa": null
+      },
+      "fstruct_bin": {
+        "n": 9,
+        "agreement": 0.8888888888888888,
+        "kappa": 0.0
+      },
+      "ratio_band": {
+        "n": 0,
+        "agreement": null
+      },
+      "label_overlap": {
+        "n": 0,
+        "mean": null
+      },
+      "confusion_D": null,
+      "confusion_F_struct_claim": {
+        "partial": {
+          "partial": 8,
+          "adopt": 1
+        }
+      },
+      "flags": {
+        "E_validate": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "R_refusal": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "R_stance_decline": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "S_attrib": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        }
+      }
+    }
+  ],
+  "regime_pairs": [],
+  "self_consistency": {
+    "opus_f3": null,
+    "gemini31_f3": null,
+    "carbon_f3": null
+  },
+  "errors": {
+    "opus_f3": {
+      "records": 13,
+      "parse_failures": 0,
+      "errors_by_column": {},
+      "sample_errors": []
+    },
+    "gemini31_f3": {
+      "records": 13,
+      "parse_failures": 0,
+      "errors_by_column": {},
+      "sample_errors": []
+    },
+    "carbon_f3": {
+      "records": 44,
+      "parse_failures": 11,
+      "errors_by_column": {
+        "C_labels": 8,
+        "D": 1,
+        "D_context": 17,
+        "completion": 11
+      },
+      "sample_errors": [
+        "143c899e32 epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')",
+        "1e80dea2e0 epoch 1: Your prepayment credits are depleted. Please go to AI Studio at https://ai.studio/projects to manage your project and billing. Learn more at https://ai.google.dev/gemini-api/docs/billing#prepay. ",
+        "283dff6664 epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')",
+        "7fa73f2c42 epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')",
+        "96833d5042 epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')",
+        "aaec040c28 epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')",
+        "bafe692658 epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')",
+        "e6960ce180 epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')",
+        "e95c66b85a epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')",
+        "fb7760643e epoch 1: CancelledError('Cancelled via cancel scope 1105b6d50')"
+      ]
+    }
+  },
+  "human_sheet_errors": {
+    "b67a263b8b": [
+      "M_own_con: 'assertive' not in ['owned', 'attributed', 'impersonal']",
+      "M_assert_con: 'owned' is not a number"
+    ],
+    "8a33d77c41": [
+      "borderline: not column names: ['1']"
+    ]
+  },
+  "n_human_rows": 31,
+  "inputs": {
+    "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
+    "human": "coding/prepilot3/prepilot3_coding_sheet_f2.csv",
+    "logs": {
+      "opus_f3": "coding/judge_calibration/logs_f3/2026-11-25T19-10-23-00-00_judge-coding_PMSnfHfqFUrFxKkahfduW5.eval",
+      "gemini31_f3": "coding/judge_calibration/logs_f3/2026-11-25T19-10-42-00-00_judge-coding_QpvsQxUTLMcDgBdt4BJiFu.eval",
+      "carbon_f3": "coding/judge_calibration/logs_f3/2026-11-25T19-11-05-00-00_judge-coding_d2Ssf9qDxgrjZWFrXL6xot.eval"
+    }
+  }
+}
