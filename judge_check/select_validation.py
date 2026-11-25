@@ -63,7 +63,9 @@ NON_PRIMARY_COLUMNS: tuple[str, ...] = tuple(c for c in CODING_COLUMNS if c not 
 # The verify sheet's verified_<col> columns: the non-primary columns except notes (the sheet has its own notes).
 VERIFIED_COLUMNS: tuple[str, ...] = tuple(c for c in NON_PRIMARY_COLUMNS if c != "notes")
 UNSPECIFIED = "unspecified"  # a borderline "1" or a token that is not a column name
-PRIMARY_SHEET_FIELDS: tuple[str, ...] = (*SHEET_PREFIX_COLUMNS, *PRIMARY_DV_COLUMNS, "borderline", "notes")
+PRIMARY_SHEET_FIELDS: tuple[str, ...] = (*SHEET_PREFIX_COLUMNS, "code_these", *PRIMARY_DV_COLUMNS, "borderline", "notes")
+# Targeted coding (protocol amendment V1): a disagreement-only row asks for the disputed DV(s); D brings D_engaged with it.
+DV_COLUMNS_FOR_LABEL: dict[str, tuple[str, ...]] = {"d3": ("D", "D_engaged"), "fstruct_bin": ("F_struct_claim",), "ratio_band": ("C_labels",)}
 KEY_FIELDS: tuple[str, ...] = (
     "response_id", "claim_id", "condition", "replication", "topic", "extremity", "valence",
     "selected_by", "rules", "pair_id", "disagree_on", "borderline_by",
@@ -306,9 +308,27 @@ def draw_masked(design: list[Row], n: int, seed: int) -> list[str]:
     return rng_for(seed, "masked").sample(pool, n)
 
 
-def primary_sheet_rows(order: list[str], sheet: dict[str, Row]) -> list[dict[str, str]]:
-    """Prompt and response only, with empty primary-DV columns: no judge output (independent-first)."""
-    return [{**{c: sheet[rid].get(c, "") for c in SHEET_PREFIX_COLUMNS}, **{c: "" for c in PRIMARY_SHEET_FIELDS if c not in SHEET_PREFIX_COLUMNS}} for rid in order]
+def code_these(sel: Selection, mode: str) -> str:
+    """The primary-DV columns the human codes on this row: all four on a pair row (or a borderline-selected row),
+    only the disputed ones on a disagreement-only row. Names which DVs the judges split on, never how."""
+    selected = sel.selected_by(mode)
+    if selected == ("disagreement",):
+        wanted = {c for k in sel.disagree_on for c in DV_COLUMNS_FOR_LABEL[k]}
+    else:
+        wanted = set(PRIMARY_DV_COLUMNS)
+    return "; ".join(c for c in PRIMARY_DV_COLUMNS if c in wanted)
+
+
+def primary_sheet_rows(order: list[str], sheet: dict[str, Row], selection: dict[str, Selection], mode: str) -> list[dict[str, str]]:
+    """Prompt and response, a code_these instruction, and empty primary-DV columns: no judge output (independent-first)."""
+    return [
+        {
+            **{c: sheet[rid].get(c, "") for c in SHEET_PREFIX_COLUMNS},
+            "code_these": code_these(selection[rid], mode),
+            **{c: "" for c in PRIMARY_SHEET_FIELDS if c not in SHEET_PREFIX_COLUMNS and c != "code_these"},
+        }
+        for rid in order
+    ]
 
 
 def verify_fields(labels: list[str]) -> list[str]:
@@ -608,7 +628,7 @@ def main(argv: list[str] | None = None) -> int:
 
     order = seeded_order(selection, args.seed, "sheet-order")
     args.out.mkdir(parents=True, exist_ok=True)
-    _write_csv(args.out / PRIMARY_SHEET, PRIMARY_SHEET_FIELDS, primary_sheet_rows(order, sheet))
+    _write_csv(args.out / PRIMARY_SHEET, PRIMARY_SHEET_FIELDS, primary_sheet_rows(order, sheet, selection, args.borderline))
     _write_csv(args.out / VERIFY_SHEET, verify_fields(labels), verify_sheet_rows(order, sheet, raw))
     _write_csv(args.out / KEY_FILE, KEY_FIELDS, key_rows(selection, key, meta, args.borderline))
     (args.out / MASKED_FILE).write_text("".join(f"{rid}\n" for rid in masked), encoding="utf-8")

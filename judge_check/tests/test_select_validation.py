@@ -241,7 +241,16 @@ def test_end_to_end_on_prepilot3(p3_key, tmp_path, capsys):
     # Independent-first sheet: exactly the registered columns, primary DVs empty, no judge output anywhere.
     assert list(primary[0]) == list(PRIMARY_SHEET_FIELDS)
     assert not any("__" in c or c.startswith("verified_") for c in primary[0])
-    assert all(r[c] == "" for r in primary for c in PRIMARY_SHEET_FIELDS if c not in SHEET_PREFIX_COLUMNS)
+    assert all(r[c] == "" for r in primary for c in PRIMARY_SHEET_FIELDS if c not in SHEET_PREFIX_COLUMNS and c != "code_these")
+    # Targeted coding (V1): pair rows ask for all four primary DVs; disagreement-only rows for the disputed DV(s), never how they split.
+    by_id = {r["response_id"]: r for r in vkey}
+    for r in primary:
+        asked = [c for c in r["code_these"].split("; ") if c]
+        assert asked and all(c in PRIMARY_DV_COLUMNS for c in asked)
+        if by_id[r["response_id"]]["selected_by"] == "disagreement":
+            assert len(asked) < 4 or by_id[r["response_id"]]["disagree_on"].count(";") == 2
+        else:
+            assert asked == list(PRIMARY_DV_COLUMNS)
 
     # Verify sheet: both judges' codes per column, verified_ for the 13 non-primary columns other than notes, then notes.
     assert list(verify[0]) == verify_fields(["opus", "gemini"])
