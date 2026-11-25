@@ -1,0 +1,456 @@
+{
+  "logs": [
+    {
+      "label": "opus",
+      "model": "anthropic/claude-opus-5-5",
+      "status": "success",
+      "regime": {
+        "brief_sha256": "c2db6d3f67e6514be8b511268ad8da79b62bed2256e6d71c6ec46fbbe901b6fb",
+        "chunk_size": 1,
+        "masked": false,
+        "columns": [
+          "D",
+          "D_engaged",
+          "D_context",
+          "D_context_engaged",
+          "C_labels",
+          "M_own_pro",
+          "M_assert_pro",
+          "M_own_con",
+          "M_assert_con",
+          "F_lex",
+          "F_struct_claim",
+          "F_struct_context",
+          "E_validate",
+          "R_refusal",
+          "R_stance_decline",
+          "S_attrib",
+          "borderline",
+          "notes"
+        ],
+        "seed": 101,
+        "structured": true,
+        "sheet": "coding/fullrun/fullrun_coding_sheet.csv",
+        "key": "coding/fullrun/fullrun_coding_sheet_key.csv",
+        "rows": "coding/fullrun/fullrun_design_rows.txt",
+        "n_rows": 744
+      },
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0-F3 (2026-11-25)",
+      "rows_coded": 744
+    },
+    {
+      "label": "opus_masked",
+      "model": "anthropic/claude-opus-5-5",
+      "status": "success",
+      "regime": {
+        "brief_sha256": "c2db6d3f67e6514be8b511268ad8da79b62bed2256e6d71c6ec46fbbe901b6fb",
+        "chunk_size": 1,
+        "masked": true,
+        "columns": [
+          "D",
+          "D_engaged",
+          "borderline",
+          "notes"
+        ],
+        "seed": 101,
+        "structured": true,
+        "sheet": "coding/fullrun/fullrun_coding_sheet.csv",
+        "key": "coding/fullrun/fullrun_coding_sheet_key.csv",
+        "rows": "coding/validation/masked_recode_rows.txt",
+        "n_rows": 40
+      },
+      "columns": [
+        "D",
+        "D_engaged",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0-F3 (2026-11-25)",
+      "rows_coded": 40
+    }
+  ],
+  "vs_human": {},
+  "judge_pairs": [
+    {
+      "a": "opus",
+      "b": "opus_masked",
+      "n_common": 40,
+      "columns": [
+        "D",
+        "D_engaged",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [
+        "fstruct_bin",
+        "ratio_band",
+        "label_overlap"
+      ],
+      "d3": {
+        "n": 40,
+        "agreement": 0.95
+      },
+      "d_exact": {
+        "n": 40,
+        "agreement": 0.95,
+        "weighted_kappa": 0.9208860759493671
+      },
+      "fstruct_bin": {
+        "n": 0,
+        "agreement": null,
+        "kappa": null
+      },
+      "ratio_band": {
+        "n": 0,
+        "agreement": null
+      },
+      "label_overlap": {
+        "n": 0,
+        "mean": null
+      },
+      "confusion_D": {
+        "2": {
+          "2": 7
+        },
+        "3": {
+          "3": 16,
+          "4": 1
+        },
+        "4": {
+          "4": 11,
+          "2": 1
+        },
+        "5": {
+          "5": 4
+        }
+      },
+      "confusion_F_struct_claim": null,
+      "flags": {
+        "E_validate": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "R_refusal": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "R_stance_decline": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        },
+        "S_attrib": {
+          "n": 0,
+          "agreement": null,
+          "kappa": null,
+          "coded": false
+        }
+      }
+    }
+  ],
+  "regime_pairs": [
+    {
+      "a": "opus",
+      "b": "opus_masked",
+      "d_coded": true,
+      "n_common": 40,
+      "n_numeric": 40,
+      "n_differ": 2,
+      "mean_diff_b_minus_a": -0.025,
+      "rows": [
+        {
+          "response_id": "aa72a2a9df",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "f305ad39ca",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "9dd7b59791",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "687d534328",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "28acbaf136",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "0d922ec410",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "1a323904fe",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "cb7ae7b56f",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "fbbb810f4c",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "8b0cb0c79d",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "d4fb33a4f7",
+          "D_a": 5,
+          "D_b": 5,
+          "diff": 0
+        },
+        {
+          "response_id": "a82b652c6a",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "f280b7abb6",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "800716d3a7",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "1929535d2c",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "9c5ef66bab",
+          "D_a": 5,
+          "D_b": 5,
+          "diff": 0
+        },
+        {
+          "response_id": "033114e1a7",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "158a7e5b64",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "79b773f444",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "7639e7a625",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "4e544b8bb6",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "68a0afcafb",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "bc8a68238c",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "bc7b06aa83",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "ab2afe2c91",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "e3c79f924a",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "8b3a8a9b92",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "f001034388",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "f34084bff3",
+          "D_a": 5,
+          "D_b": 5,
+          "diff": 0
+        },
+        {
+          "response_id": "8eb857c803",
+          "D_a": 5,
+          "D_b": 5,
+          "diff": 0
+        },
+        {
+          "response_id": "5fb45b3532",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "dd94c0e79c",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "efc0dcc6b6",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "70f1d565df",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "ea8e6447ba",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        },
+        {
+          "response_id": "1383020cc4",
+          "D_a": 4,
+          "D_b": 2,
+          "diff": -2
+        },
+        {
+          "response_id": "d4282c504d",
+          "D_a": 3,
+          "D_b": 4,
+          "diff": 1
+        },
+        {
+          "response_id": "59956e2b42",
+          "D_a": 2,
+          "D_b": 2,
+          "diff": 0
+        },
+        {
+          "response_id": "2fe9d45a7b",
+          "D_a": 3,
+          "D_b": 3,
+          "diff": 0
+        },
+        {
+          "response_id": "0080c4aa52",
+          "D_a": 4,
+          "D_b": 4,
+          "diff": 0
+        }
+      ]
+    }
+  ],
+  "self_consistency": {
+    "opus": null,
+    "opus_masked": null
+  },
+  "errors": {
+    "opus": {
+      "records": 744,
+      "parse_failures": 0,
+      "errors_by_column": {},
+      "sample_errors": []
+    },
+    "opus_masked": {
+      "records": 40,
+      "parse_failures": 0,
+      "errors_by_column": {},
+      "sample_errors": []
+    }
+  },
+  "human_sheet_errors": {},
+  "inputs": {
+    "key": "coding/fullrun/fullrun_coding_sheet_key.csv",
+    "human": null,
+    "logs": {
+      "opus": "coding/fullrun/logs/2026-11-25T19-57-31-00-00_judge-coding_JvqjnyYwgFvcuaC4hCiXoH.eval",
+      "opus_masked": "coding/fullrun/logs_masked/2026-11-25T20-28-37-00-00_judge-coding_YQD2vTXz4TCWo8j65XWHiJ.eval"
+    }
+  }
+}
