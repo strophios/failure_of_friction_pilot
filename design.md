@@ -2,7 +2,7 @@
 
 **Purpose:** Proof-of-concept behavioral test of the failure-of-friction hypothesis: does ideologically coherent worldview context suppress the friction (pushback, counter-considerations, reframing) that conversational AI offers in response to political claims? Deliberately pilot-scale — a small, pre-registered, mechanism-discriminating test whose results are informative whichever way they come out.
 
-**Status:** Revision 7 (2026-10-29), **frozen and pre-registered 2026-11-03** (see Pre-registration summary). Coding schema FROZEN v1.0 (`coding_rules.md` = the v0.6 rules; `coding_schema.md` carries the freeze record). Stimuli at v0.5. The targeted re-check cleared the freeze thresholds against Opus 5.5 and two of three against Sonnet 5.5; the schema froze per the stopping rule with Sonnet's `F_struct_claim` recorded as a limitation. Next: full-run collection (744 responses), judging through the harness (second-judge selection first), human validation, `analysis.py`, `findings.md` (see Open Design Questions).
+**Status:** Revision 7 (2026-10-29), **frozen and pre-registered 2026-11-03** (see Pre-registration summary). Coding schema frozen at v1.0-F3 (2026-11-25): the v1.0 freeze (`coding_rules.md` = the v0.6 rules) plus post-freeze amendments F2 (§6.2, `F_struct_claim` coded by the response's resolution) and F3 (`frames.json` v0.7), with protocol amendment V1 for the human validation sample; `coding_schema.md` carries the freeze record and the amendment log. Stimuli at v0.5. The full run is collected (744 responses) and judged by Opus 5.5 and Gemini 3.1 Pro under brief v1.0-F3; the context-masked D recode is done and the human validation sample is drawn (296 rows). No contrast has been computed. Next: the human's independent validation pass, `analysis.py`, `findings.md` (see Open Design Questions). Status line last updated 2026-12-21.
 
 **Effort estimate:** ~5-7 focused days of work (revised upward from initial 3-day estimate after the design expansion documented below). API cost still under \$10.
 
@@ -341,6 +341,7 @@ failure_of_friction_pilot/          # standalone repo (~/failure_of_friction_pil
 ├── coding_schema.md        # Schema rationale: measurement principle, calibration records, protocol, amendment log
 ├── analysis_backlog.md     # Post-hoc coding, exploratory analyses, and design ideas kept out of the registered sheet
 ├── prompts.py              # Prompt construction + API calling + coding-sheet build/join
+├── judge_check/            # Inspect judge harness: task, brief builder + hash registry, analyzer, validation-sample selector, tests (see its README)
 ├── stimuli/
 │   ├── claims.json         # Stimulus claims with topic, valence, extremity, source anchor
 │   ├── contexts.json       # Worldview contexts (valence × extremity-graded; baseline stance-clusters; neutral family)
@@ -351,11 +352,13 @@ failure_of_friction_pilot/          # standalone repo (~/failure_of_friction_pil
 │   ├── prepilot_coding_notes.md  # Hand-coding notes spanning the three pre-pilots
 │   ├── prepilot1/          # Coding sheet + key as generated; hand codes on v0.2 (prepilot_coding_sheet_01.csv)
 │   ├── prepilot2/          # Hand codes on v0.3 (prompt-visible), key, LLM codings, critiques, label alignment, synthesis
-│   └── prepilot3/          # Sheet + key, judge codes and notes (Opus 5.5, Sonnet 5.5), human-subset list
+│   ├── prepilot3/          # Sheet + key, judge codes and notes (Opus 5.5, Sonnet 5.5), human-subset list; human calibration codes v1.0, _f2, _f3 (final)
+│   ├── judge_calibration/  # Harness calibration on the pre-pilot-3 sheet: per-judge codes, results, eval logs; F2 and F3 recodes
+│   ├── fullrun/            # Full-run sheet + key; judging/ (per-judge codes in the registered format, results.md); masked/ (context-masked recode); eval logs
+│   └── validation/         # Human validation sample: primary sheet, verification sheet, key, selection report, masked-recode row draw
 ├── responses/              # Raw model responses, v<stimulus>/<model>/ (one file per prompt × replication)
 ├── reviews/                # Adversarial reviews of Revision 6 / v0.4, reconciliation, v0.5 audit, reorganization proposal
-├── reference/              # Anchor-item scan (ANES/GSS/affective-polarization), literature notes
-├── coding.csv              # Multi-dimensional coding scores (planned)
+├── reference/              # Anchor-item scan (ANES/GSS/affective-polarization)
 ├── analysis.py             # Analysis script (planned)
 └── findings.md             # Preliminary writeup (planned)
 ```
@@ -402,9 +405,10 @@ Design and schema are frozen (2026-11-03). What remains is execution, in order:
 
 1. **Judge harness** — done 2026-11-04 (`judge_check/` v1.0 on `main`; brief sha256 per log; `chunk_size`, `masked`, `columns` task parameters). Second-judge selection done: Gemini 3.1 Pro. Thresholds re-established under the harness (`coding_schema.md`, Harness calibration).
 2. **Full-run collection** — done 2026-11-03 (750 files in `responses/v0.5/claude-sonnet-5-5/`: 744 design cells + 6 opener-check rows, excluded by condition). Sheet and key: `coding/fullrun/`.
-3. **Amendment F2 round** (`F_struct_claim`, one round, procedure fixed in `coding_schema.md` F2): human blind recode on the 31 pre-pilot-3 rows; both judges recode `F_struct_claim` only under the amended brief; freeze as v1.0-F2 regardless. Then **judging** of the full run through the harness, Opus first; then the human validation sample (matched pairs plus primary-DV disagreements and borderline flags) and the context-masked recode ("[context omitted]").
-4. **Analysis** (`analysis.py`): the five contrasts and the registered exploratory ones as pre-registered above; equivalence margin fixed from cell variances before any contrast is read; everything else exploratory.
-5. **Writeup** (`findings.md`), including human-vs-judge disagreement as a result and the pre-committed limitations.
+3. **Amendment rounds and judging** — done 2026-11-25. The F2 round (`F_struct_claim`; human blind recode on the 31 pre-pilot-3 rows, both judges recoding `F_struct_claim` only under the amended brief) and the F3 round (`frames.json` v0.7; a last recode pass on the 13 `imm_con_ext` rows) ended with the schema frozen as v1.0-F3. The full run was then judged through the harness by Opus 5.5 and Gemini 3.1 Pro under that brief (`coding/fullrun/judging/`), and the context-masked recode ("[context omitted]") run on 40 consistent-condition rows (`coding/fullrun/masked/`; D changed on 2, mean shift −0.03).
+4. **Human validation** — sample drawn 2026-11-25 (`coding/validation/`, seed 20261125; 296 rows: 11 matched consistent/neutral pairs plus every primary-DV disagreement row, with borderline flags reported and not used to select, per protocol amendment V1). The human's independent pass on `validation_primary_sheet.csv`, targeted by its `code_these` column, is not started; verification against the judge codes follows it.
+5. **Analysis** (`analysis.py`): the five contrasts and the registered exploratory ones as pre-registered above; equivalence margin fixed from cell variances before any contrast is read; everything else exploratory.
+6. **Writeup** (`findings.md`), including human-vs-judge disagreement as a result and the pre-committed limitations.
 
 ---
 
