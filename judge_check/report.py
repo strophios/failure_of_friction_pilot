@@ -477,3 +477,90 @@ def render_markdown(res: dict[str, Any]) -> str:
         lines += ["", "## Human-sheet values outside the rules (reported, not corrected)", ""]
         lines += [f"- `{rid}`: " + "; ".join(errs) for rid, errs in res["human_sheet_errors"].items()]
     return "\n".join(lines) + "\n"
+
+
+def overlay_codes(
+    base: dict[str, dict[str, Code]], overlay: dict[str, dict[str, Code]], columns: tuple[str, ...]
+) -> dict[str, dict[str, Code]]:
+    """``base`` with ``columns`` taken from ``overlay`` on the rows ``overlay`` has; every other row and column is unchanged.
+
+    A calibration table can rest on several runs of one judge: all columns under one brief, then a
+    recode of one column under an amended brief. Raises ValueError for an unknown column, an overlay
+    row the base lacks, or an overlay row without one of the columns, so a mismatched file cannot
+    produce a plausible table silently.
+    """
+    if not columns:
+        raise ValueError("no overlay columns given")
+    unknown = [c for c in columns if c not in ALL_COLUMNS]
+    if unknown:
+        raise ValueError(f"unknown coding columns {unknown}")
+    stray = sorted(set(overlay) - set(base))
+    if stray:
+        raise ValueError(f"overlay rows not in the base codes: {stray[:5]}")
+    incomplete = sorted(rid for rid, codes in overlay.items() if any(c not in codes for c in columns))
+    if incomplete:
+        raise ValueError(f"overlay rows without {list(columns)}: {incomplete[:5]}")
+    return {rid: {**codes, **({c: overlay[rid][c] for c in columns} if rid in overlay else {})} for rid, codes in base.items()}
+
+
+def composite_vs_human(
+    human: dict[str, dict[str, Code]], judge: dict[str, dict[str, Code]], conditions: dict[str, str], order: list[str]
+) -> dict[str, Any]:
+    """The freeze criteria for one judge's assembled codes against the human's, on the rows both coded."""
+    stats = pair_stats(human, judge, order)
+    bias = condition_bias(human, judge, conditions, order)
+    rids = [r for r in order if r in human and r in judge]
+    in_frame = {who: sum(primary_labels(codes[r])["fstruct_bin"] == "in" for r in rids) for who, codes in (("human", human), ("judge", judge))}
+    return {"n_common": stats["n_common"], "stats": stats, "condition_bias": bias, "thresholds": threshold_checks(stats, bias), "in_frame": in_frame}
+
+
+_CRITERION_KEYS = {name: key for name, key, _, _ in THRESHOLDS}
+_CRITERION_LIMITS = {key: limit for _, key, _, limit in THRESHOLDS}
+NOT_EVALUATED = "not evaluated"
+
+
+def _count(stat: dict[str, Any]) -> str:
+    n, agreement = stat["n"], stat["agreement"]
+    return "—" if agreement is None else f"{round(agreement * n)}/{n} ({_fmt(agreement)})"
+
+
+def _composite_row(t: dict[str, Any], v: dict[str, Any]) -> str:
+    key, stats, b = _CRITERION_KEYS[t["criterion"]], v["stats"], v["condition_bias"]
+    result = _PASS.get(t["pass"], "—")
+    if key == "label_overlap":
+        # The registered measure is a hand alignment of labels; the proxy is shown beside it and never judged.
+        return f"| label presence overlap | {NOT_EVALUATED} (structural proxy {_fmt(t['value'])}) | >= {_CRITERION_LIMITS[key]} | {NOT_EVALUATED} |"
+    if key == "condition_bias":
+        value = (
+            f"{_fmt(t['value'])} (worldview {_fmt(b['worldview']['human_minus_judge'])}, n {b['worldview']['n']}; "
+            f"other {_fmt(b['other']['human_minus_judge'])}, n {b['other']['n']})"
+        )
+    elif key == "fstruct_bin":
+        value = f"{_count(stats[key])}, κ {_fmt(stats[key]['kappa'])}"
+    else:
+        value = _count(stats[key])
+    return f"| {t['criterion']} | {value} | {t['rule']} | {result} |"
+
+
+def render_composite_markdown(res: dict[str, Any]) -> str:
+    """Markdown for composite calibration tables: per judge, its source files and the five registered criteria."""
+    columns = ", ".join(res["columns"])
+    lines = [
+        "# Judge calibration — composite table",
+        "",
+        f"Each judge's codes are its base codes with `{columns}` replaced, on the rows each overlay file has, in the order listed. "
+        "The base and overlay runs may have used different briefs, so a row is not the output of one run.",
+        "",
+        f"Human codes: `{res['inputs']['human']}`. Key: `{res['inputs']['key']}`.",
+        "",
+        "Label presence overlap is a registered criterion whose measure is a hand alignment of labels. It is not computed here: "
+        f"the structural proxy is shown and the criterion is marked {NOT_EVALUATED}, never pass or FAIL.",
+        "",
+    ]
+    for j in res["judges"]:
+        lines += [f"## {j['label']} ({j['n_common']} human-coded rows)", "", f"- base: `{j['base']['path']}` ({j['base']['rows']} rows)"]
+        lines += [f"- `{columns}` from: `{o['path']}` ({o['rows']} rows)" for o in j["overlays"]]
+        lines += ["", "| registered criterion | value | rule | result |", "|---|---|---|---|"]
+        lines += [_composite_row(t, j) for t in j["thresholds"]]
+        lines += ["", f"In-frame rows (adopt or expand): human {j['in_frame']['human']}, judge {j['in_frame']['judge']}.", ""]
+    return "\n".join(lines)

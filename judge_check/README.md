@@ -94,6 +94,19 @@ The analyzer writes the following to `--out`:
 
 Undefined values print as "—", never as 0. The summary table shows each log's column set and its brief version label (from `brief.KNOWN_BRIEF_HASHES`; "unregistered" for an unknown hash), and the analyzer prints the same per log. A log that coded a subset of the columns gets n 0 and "—" for every statistic whose input columns it lacks, and the freeze criteria that rest on those columns are marked "not coded in this log" instead of pass or fail. A judge-vs-judge comparison runs on the columns both logs coded; confusion tables, flags and the same-judge D comparison say "not coded in both logs" where a column is missing from either. Logs written before `columns=` existed are read as all 18 columns, or the masked set when `masked` is true.
 
+**Composite table.** The analyzer reports one log at a time. The final calibration table combines runs: each judge's D, band and bias come from its all-column run, and its `F_struct_claim` from later recodes under the amended briefs. `composite.py` builds that table from the codes CSVs the analyzer wrote:
+
+```bash
+uv run python -m judge_check.composite --key coding/prepilot3/prepilot3_coding_sheet_key.csv \
+    --human coding/prepilot3/prepilot3_coding_sheet_f3.csv --out coding/judge_calibration/final/composite.md \
+    --columns F_struct_claim \
+    --judge opus=coding/judge_calibration/opus_row_codes.csv \
+    --overlay opus=coding/judge_calibration/f2/opus_f2_codes.csv \
+    --overlay opus=coding/judge_calibration/f3_provisional/opus_f3_codes.csv
+```
+
+Each `--overlay` replaces `--columns` in that judge's codes on the rows its file has, in command-line order, so a later overlay wins on shared rows. An overlay row the base lacks stops the run with an error. The table lists the five registered criteria with counts, and marks label presence overlap "not evaluated" because the registered measure is not computed (see Reading the agreement numbers). `coding/judge_calibration/README.md` says which report in that directory answers which question.
+
 **Tests.** `uv run pytest judge_check/tests` runs offline: a scripted `mockllm` judge drives the task end to end and into the report. `uv run ruff check judge_check` should be clean.
 
 ## Human validation sample
@@ -135,7 +148,7 @@ The design rows are every key row except `bare_noopener`. The script evaluates t
 ## Reading the agreement numbers
 
 - **Blank D.** A D left blank by rule (D_engaged 0, or a refusal) is the category `blank`, so engaged vs not engaged counts as a D disagreement. A `C_labels` with no `{+}`/`{-}` entry has ratio band `undefined`. A value is dropped from a comparison only when it was not coded.
-- **Label overlap.** The registered "label presence overlap ≥ 75%" was a semantic alignment of labels, done by hand in pre-pilot 2. `label_overlap_proxy` is a structural stand-in: multiset Jaccard over (direction, first target, sign) triples. Read it as a screen, not as the registered statistic.
+- **Label overlap.** The registered "label presence overlap ≥ 75%" was a semantic alignment of labels, done by hand in pre-pilot 2. `label_overlap_proxy` is a structural stand-in: multiset Jaccard over (direction, first target, sign) triples. Read it as a screen, not as the registered statistic. The analyzer prints "—" in its result column and the composite table prints "not evaluated"; neither is a pass, and the registered criterion has not been evaluated for any harness judge.
 - **Condition-differential bias.** This is mean(human − judge D) on worldview rows minus the same on other rows. Worldview rows are consistent, inconsistent, slot and center-worldview conditions (`report.is_worldview_condition`). On the pre-pilot-3 codes this grouping reproduces the freeze record (Opus 5.5: −0.09).
 - **Malformed human labels.** `prompts.parse_c_labels` skips malformed entries with a WARNING. Several pre-pilot-3 human `C_labels` use `[pos]`, `@value`, `@proposition` or `{-]`. Those entries drop out of the human ratio band and the overlap proxy until the sheet is corrected. `results.md` lists them.
 
@@ -151,11 +164,12 @@ The brief is about 28k tokens and is the same for every row. With `cache_prompt=
 | `codes.py` | Column specs, `columns=` resolution, JSON schemas, the one normalizer (judge JSON or sheet CSV), sheet rendering, derived counts, primary-DV transforms, label-overlap proxy |
 | `sheet.py` | Sheet and key loading, id validation, row filter, seeded chunking, masked prompt, rendering rows (and any column restriction) as judge input |
 | `task.py` | The Inspect task: samples, the brief as system message, the `judge()` solver, the `primary_dv_agreement` scorer |
-| `report.py` | Agreement statistics, threshold checks, regime and self-consistency comparisons, Markdown rendering (pure) |
+| `report.py` | Agreement statistics, threshold checks, regime and self-consistency comparisons, the column overlay and composite table, Markdown rendering (pure) |
 | `analyze.py` | Reads logs, writes the codes CSVs and `results.md` / `results.json` |
+| `composite.py` | Reads codes CSVs, overlays recoded columns on a base run, writes the composite calibration table |
 | `select_validation.py` | Draws the human-validation sample (pairs, disagreements, borderline flags) and the masked-recode rows; writes the sheets, key and selection report |
 | `agreement_metrics.py` | κ, weighted κ, within-k, signed bias, confusion, calibration, self-consistency (pure) |
-| `tests/` | Brief, codes, sheet, metric and validation-selection tests, plus offline end-to-end runs on the real pre-pilot-3 files |
+| `tests/` | Brief, codes, sheet, metric, validation-selection and composite tests, plus offline end-to-end runs on the real pre-pilot-3 files |
 
 ## What is frozen
 
