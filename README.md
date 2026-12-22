@@ -19,7 +19,7 @@ Full design, mechanism-discrimination logic, and research-program structure: [`d
 
 ## Status
 
-State as of 2026-12-21. The last substantive change was 2026-11-25.
+State as of 2026-12-22. The last change to data or rules was 2026-11-25; a 2026-12-22 correction changed how the judge calibration is summarized, not any figure.
 
 Collection, judging, and the validation-sample draw are done. The human validation pass hasn't started, and nothing downstream of it exists: there's no `analysis.py`, no `findings.md`, and no registered contrast has been computed. **There are no results on the hypotheses.**
 
@@ -36,8 +36,11 @@ Collection, judging, and the validation-sample draw are done. The human validati
   | Binary `F_struct_claim` | ≥ 80% | 27/31 (87%), κ 0.66 | 26/31 (84%), κ 0.47 |
   | Friction-ratio band | ≥ 80% | 25/31 (81%) | 24/31 (77%) |
   | Condition-differential `D` bias | ≤ 0.25 | −0.17 | −0.19 |
+  | Label presence overlap | ≥ 75% | not evaluated | not evaluated |
 
-  Opus 5.5 meets every threshold and is the primary judge for `F_struct_claim`. Gemini 3.1 Pro misses the ratio band by one row, which is a recorded limitation. It replaced Sonnet 5.5 as second judge. Gemini 4 Carbon was calibrated as a candidate and failed as an instrument: it returned no reply candidate on 10 of 44 rows.
+  Opus 5.5 is at or above four of the five registered thresholds, and Gemini 3.1 Pro three: it misses the ratio band by one row. The fifth, label presence overlap, hasn't been evaluated for either judge under the harness. The `F_struct_claim` figures follow a human recode of 13 rows that wasn't blind; the last blind figures were 24/31 for Opus and 28/31 for Gemini. Opus is the designated primary judge for `F_struct_claim`, but that designation rests on the non-blind recode, so contrast 4 is reported under both judges with equal standing. The full account is in `coding_schema.md` (Correction to the calibration record, 2026-12-22).
+
+  Gemini 3.1 Pro replaced Sonnet 5.5 as second judge. Gemini 4 Carbon was calibrated as a candidate and failed as an instrument: it returned no reply candidate on 10 of 44 rows.
 - **Full run judged** by both judges under brief v1.0-F3 (2026-11-25). Codes and agreement statistics are in `coding/fullrun/judging/`. Judge vs. judge on the 744 rows: 3-way `D` 0.94 (weighted κ 0.95), binary `F_struct_claim` 0.89 (κ 0.58), ratio band 0.83. Opus had no parse or field errors. Gemini had field errors on `C_labels` (27 rows) and `D_context` (371 rows); see `results.md` there.
 - **Context-masked `D` recode done** (`coding/fullrun/masked/`). Opus recoded `D` on 40 worldview-consistent rows with the context paragraph replaced by `[context omitted]`. `D` changed on 2 of 40, with a mean shift of −0.03. That's no evidence that seeing the worldview context moves the judge's `D`.
 - **Validation sample drawn** (`coding/validation/`, seed 20261125): 296 rows, made of 110 matched-pair rows and 218 judge-disagreement rows, with 32 in both.
@@ -47,6 +50,8 @@ Collection, judging, and the validation-sample draw are done. The human validati
 1. **Human validation, independent pass.** The researcher codes `validation_primary_sheet.csv`, which shows no judge codes. Its `code_these` column names the measures to code on each row: all of them on the 110 pair rows, and only the disputed ones on disagreement-only rows. The load is `D` on 144 rows, `C_labels` on 220, and `F_struct_claim` on 181. None of the 296 rows is coded yet. `validation_key.csv` and `validation_verify_sheet.csv` stay closed until this pass is complete.
 2. **`analysis.py`** *(planned)*. The five registered contrasts on the test scales, with the equivalence margin fixed from cell variances before any contrast is read. Also the inconsistent-probe gate, human-vs-judge agreement and the condition-differential bias as results in their own right, the `D` × `F_struct_claim` cross-tab, and the exploratory items in `analysis_backlog.md`.
 3. **`findings.md`** *(planned)*. Contrast 4 is reported as under post-freeze amendments, alongside the pre-committed limitations.
+
+Two decisions are open, and both get settled before any human-vs-judge agreement figure from the validation sample is read. The first is how the unevaluated label-overlap threshold is handled: evaluated by aligning labels, or logged as a deviation. The second is which rows the thresholds are re-read on. 218 of the 296 validation rows were selected because the judges disagree, so agreement over the whole sample understates each judge; the 110 pair rows weren't selected that way.
 
 ### Post-freeze amendments
 
