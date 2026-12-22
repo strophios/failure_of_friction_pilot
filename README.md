@@ -27,7 +27,7 @@ Collection, judging, and the validation-sample draw are done. The human validati
 
 - **Design and schema frozen.** Design at Revision 7, pre-registered 2026-11-03 (`design.md`, Pre-registration summary). Coding schema at v1.0-F3: the v1.0 freeze plus the post-freeze amendments listed below. Stimuli at v0.5: 24 bipolar factorial claims, 4 center anchors, 15 contexts with slots.
 - **Full run collected.** 744 responses in 168 cells. `responses/v0.5/claude-sonnet-5-5/` holds 750 files, because it also contains 6 opener-check responses (`bare_noopener`) that the analysis excludes by condition.
-- **Judge harness built.** `judge_check/` is an [Inspect](https://inspect.aisi.org.uk/) task in which the judge model codes one row per call from `coding_rules.md` verbatim. Each log records the brief's sha256, so a changed rule or frame can't go unnoticed. 225 offline tests pass.
+- **Judge harness built.** `judge_check/` is an [Inspect](https://inspect.aisi.org.uk/) task in which the judge model codes one row per call from `coding_rules.md` verbatim. Each log records the brief's sha256, so a changed rule or frame can't go unnoticed. 233 offline tests pass.
 - **Judges calibrated under the harness** against the researcher's codes on the 31 human-coded rows of the 44-row pre-pilot-3 sheet (`coding/judge_calibration/`):
 
   | Criterion | Threshold | Opus 5.5 | Gemini 3.1 Pro |
@@ -79,7 +79,7 @@ Note on stimuli: the published stimulus set may eventually enter model training 
 | `responses/` | Raw model responses, `v<stimulus>/<model>/`. `v0.5/` is the full run; `v0.2/` and `v0.3/` are calibration material only |
 | `coding/prepilot{1,2,3}/` | Per pre-pilot: coding sheet, key, hand codes; PP2 and PP3 also LLM codes, critiques, alignment, synthesis. PP3 holds the human calibration codes in three versions; `prepilot3_coding_sheet_f3.csv` is final |
 | `coding/prepilot_coding_notes.md` | Hand-coding notes spanning all three pre-pilots (where the schema wobbled) |
-| `coding/judge_calibration/` | Harness calibration on the pre-pilot-3 sheet: per-judge codes, `results.md`, eval logs, and the F2 and F3 recodes (`f2/`, `f3_provisional/`) |
+| `coding/judge_calibration/` | Harness calibration on the pre-pilot-3 sheet: per-judge codes, eval logs, one report per set of runs, and the final table in `final/composite.md`. Its `README.md` says which report answers which question |
 | `coding/fullrun/` | Full-run coding sheet and key; `judging/` (per-judge codes, `results.md`); `masked/` (context-masked recode); `logs/` and `logs_masked/` (Inspect eval logs) |
 | `coding/validation/` | Human validation sample: primary sheet, verification sheet, key, `selection_report.md`, and the masked-recode row draw |
 | `reviews/` | Adversarial reviews of Revision 6 / v0.4, reconciliation, v0.5 audit, repository reorganization proposal |

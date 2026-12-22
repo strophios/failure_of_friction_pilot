@@ -82,7 +82,7 @@
       "fstruct_bin": {
         "n": 31,
         "agreement": 0.7741935483870968,
-        "kappa": 0.38526912181303113
+        "kappa": 0.3281733746130028
       },
       "ratio_band": {
         "n": 0,
@@ -165,8 +165,8 @@
       },
       "fstruct_bin": {
         "n": 31,
-        "agreement": 0.8387096774193549,
-        "kappa": 0.3824701195219128
+        "agreement": 0.9032258064516129,
+        "kappa": 0.5279187817258879
       },
       "ratio_band": {
         "n": 0,
@@ -198,7 +198,7 @@
         },
         {
           "criterion": "binary F_struct_claim agreement",
-          "value": 0.8387096774193549,
+          "value": 0.9032258064516129,
           "rule": ">= 0.8",
           "pass": true,
           "coded": true
@@ -342,7 +342,7 @@
   "n_human_rows": 31,
   "inputs": {
     "key": "coding/prepilot3/prepilot3_coding_sheet_key.csv",
-    "human": "coding/prepilot3/prepilot3_coding_sheet.csv",
+    "human": "coding/prepilot3/prepilot3_coding_sheet_f2.csv",
     "logs": {
       "opus_f2": "coding/judge_calibration/logs_f2/2026-11-06T05-23-36-00-00_judge-coding_dHsdkMFSZmLybmj89dVf7j.eval",
       "gemini_f2": "coding/judge_calibration/logs_f2/2026-11-06T05-24-32-00-00_judge-coding_8XKL3pZ8rpWmszpXie7bmE.eval"

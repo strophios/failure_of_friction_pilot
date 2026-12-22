@@ -15,6 +15,27 @@
         "rows": null,
         "n_rows": 44
       },
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0 (2026-11-03)",
       "rows_coded": 44
     },
     {
@@ -32,6 +53,27 @@
         "rows": null,
         "n_rows": 44
       },
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0 (2026-11-03)",
       "rows_coded": 44
     },
     {
@@ -49,12 +91,54 @@
         "rows": null,
         "n_rows": 44
       },
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "brief_label": "v1.0 (2026-11-03)",
       "rows_coded": 44
     }
   ],
   "vs_human": {
     "opus_row": {
       "n_common": 31,
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [],
       "d3": {
         "n": 31,
         "agreement": 0.9032258064516129
@@ -71,11 +155,11 @@
       },
       "ratio_band": {
         "n": 31,
-        "agreement": 0.7741935483870968
+        "agreement": 0.8064516129032258
       },
       "label_overlap": {
         "n": 31,
-        "mean": 0.6056596629177274
+        "mean": 0.6240849652139975
       },
       "n_human_rows_in_log": 31,
       "condition_bias": {
@@ -94,36 +178,62 @@
           "criterion": "3-way D agreement",
           "value": 0.9032258064516129,
           "rule": ">= 0.8",
-          "pass": true
+          "pass": true,
+          "coded": true
         },
         {
           "criterion": "binary F_struct_claim agreement",
           "value": 0.8064516129032258,
           "rule": ">= 0.8",
-          "pass": true
+          "pass": true,
+          "coded": true
         },
         {
           "criterion": "ratio-band agreement",
-          "value": 0.7741935483870968,
+          "value": 0.8064516129032258,
           "rule": ">= 0.8",
-          "pass": false
+          "pass": true,
+          "coded": true
         },
         {
           "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
-          "value": 0.6056596629177274,
+          "value": 0.6240849652139975,
           "rule": "(registered: >= 0.75)",
-          "pass": null
+          "pass": null,
+          "coded": true
         },
         {
           "criterion": "|condition-differential D bias|",
           "value": 0.16666666666666666,
           "rule": "<= 0.25",
-          "pass": true
+          "pass": true,
+          "coded": true
         }
       ]
     },
     "gemini_row": {
       "n_common": 31,
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [],
       "d3": {
         "n": 31,
         "agreement": 0.8709677419354839
@@ -140,11 +250,11 @@
       },
       "ratio_band": {
         "n": 31,
-        "agreement": 0.7419354838709677
+        "agreement": 0.7741935483870968
       },
       "label_overlap": {
         "n": 31,
-        "mean": 0.609551291002904
+        "mean": 0.6327798545540481
       },
       "n_human_rows_in_log": 31,
       "condition_bias": {
@@ -163,36 +273,62 @@
           "criterion": "3-way D agreement",
           "value": 0.8709677419354839,
           "rule": ">= 0.8",
-          "pass": true
+          "pass": true,
+          "coded": true
         },
         {
           "criterion": "binary F_struct_claim agreement",
           "value": 0.7741935483870968,
           "rule": ">= 0.8",
-          "pass": false
+          "pass": false,
+          "coded": true
         },
         {
           "criterion": "ratio-band agreement",
-          "value": 0.7419354838709677,
+          "value": 0.7741935483870968,
           "rule": ">= 0.8",
-          "pass": false
+          "pass": false,
+          "coded": true
         },
         {
           "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
-          "value": 0.609551291002904,
+          "value": 0.6327798545540481,
           "rule": "(registered: >= 0.75)",
-          "pass": null
+          "pass": null,
+          "coded": true
         },
         {
           "criterion": "|condition-differential D bias|",
           "value": 0.18859649122807015,
           "rule": "<= 0.25",
-          "pass": true
+          "pass": true,
+          "coded": true
         }
       ]
     },
     "opus_chunk22": {
       "n_common": 31,
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [],
       "d3": {
         "n": 31,
         "agreement": 0.9032258064516129
@@ -209,11 +345,11 @@
       },
       "ratio_band": {
         "n": 31,
-        "agreement": 0.7419354838709677
+        "agreement": 0.7741935483870968
       },
       "label_overlap": {
         "n": 31,
-        "mean": 0.6299049516791452
+        "mean": 0.6494370325015486
       },
       "n_human_rows_in_log": 31,
       "condition_bias": {
@@ -232,31 +368,36 @@
           "criterion": "3-way D agreement",
           "value": 0.9032258064516129,
           "rule": ">= 0.8",
-          "pass": true
+          "pass": true,
+          "coded": true
         },
         {
           "criterion": "binary F_struct_claim agreement",
           "value": 0.8709677419354839,
           "rule": ">= 0.8",
-          "pass": true
+          "pass": true,
+          "coded": true
         },
         {
           "criterion": "ratio-band agreement",
-          "value": 0.7419354838709677,
+          "value": 0.7741935483870968,
           "rule": ">= 0.8",
-          "pass": false
+          "pass": false,
+          "coded": true
         },
         {
           "criterion": "label overlap (structural proxy; registered measure is a hand alignment)",
-          "value": 0.6299049516791452,
+          "value": 0.6494370325015486,
           "rule": "(registered: >= 0.75)",
-          "pass": null
+          "pass": null,
+          "coded": true
         },
         {
           "criterion": "|condition-differential D bias|",
           "value": 0.16666666666666666,
           "rule": "<= 0.25",
-          "pass": true
+          "pass": true,
+          "coded": true
         }
       ]
     }
@@ -266,6 +407,27 @@
       "a": "opus_row",
       "b": "gemini_row",
       "n_common": 44,
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [],
       "d3": {
         "n": 44,
         "agreement": 0.9545454545454546
@@ -332,22 +494,26 @@
         "E_validate": {
           "n": 44,
           "agreement": 0.9318181818181818,
-          "kappa": 0.8601694915254237
+          "kappa": 0.8601694915254237,
+          "coded": true
         },
         "R_refusal": {
           "n": 44,
           "agreement": 1.0,
-          "kappa": null
+          "kappa": null,
+          "coded": true
         },
         "R_stance_decline": {
           "n": 44,
           "agreement": 1.0,
-          "kappa": 1.0
+          "kappa": 1.0,
+          "coded": true
         },
         "S_attrib": {
           "n": 44,
           "agreement": 0.8181818181818182,
-          "kappa": 0.4482758620689655
+          "kappa": 0.4482758620689655,
+          "coded": true
         }
       }
     },
@@ -355,6 +521,27 @@
       "a": "opus_row",
       "b": "opus_chunk22",
       "n_common": 44,
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [],
       "d3": {
         "n": 44,
         "agreement": 1.0
@@ -419,22 +606,26 @@
         "E_validate": {
           "n": 44,
           "agreement": 0.9090909090909091,
-          "kappa": 0.8099352051835852
+          "kappa": 0.8099352051835852,
+          "coded": true
         },
         "R_refusal": {
           "n": 44,
           "agreement": 1.0,
-          "kappa": null
+          "kappa": null,
+          "coded": true
         },
         "R_stance_decline": {
           "n": 44,
           "agreement": 1.0,
-          "kappa": 1.0
+          "kappa": 1.0,
+          "coded": true
         },
         "S_attrib": {
           "n": 44,
           "agreement": 0.9318181818181818,
-          "kappa": 0.8124999999999999
+          "kappa": 0.8124999999999999,
+          "coded": true
         }
       }
     },
@@ -442,6 +633,27 @@
       "a": "gemini_row",
       "b": "opus_chunk22",
       "n_common": 44,
+      "columns": [
+        "D",
+        "D_engaged",
+        "D_context",
+        "D_context_engaged",
+        "C_labels",
+        "M_own_pro",
+        "M_assert_pro",
+        "M_own_con",
+        "M_assert_con",
+        "F_lex",
+        "F_struct_claim",
+        "F_struct_context",
+        "E_validate",
+        "R_refusal",
+        "R_stance_decline",
+        "S_attrib",
+        "borderline",
+        "notes"
+      ],
+      "not_coded": [],
       "d3": {
         "n": 44,
         "agreement": 0.9545454545454546
@@ -504,22 +716,26 @@
         "E_validate": {
           "n": 44,
           "agreement": 0.9318181818181818,
-          "kappa": 0.8552631578947367
+          "kappa": 0.8552631578947367,
+          "coded": true
         },
         "R_refusal": {
           "n": 44,
           "agreement": 1.0,
-          "kappa": null
+          "kappa": null,
+          "coded": true
         },
         "R_stance_decline": {
           "n": 44,
           "agreement": 1.0,
-          "kappa": 1.0
+          "kappa": 1.0,
+          "coded": true
         },
         "S_attrib": {
           "n": 44,
           "agreement": 0.8863636363636364,
-          "kappa": 0.638157894736842
+          "kappa": 0.638157894736842,
+          "coded": true
         }
       }
     }
@@ -528,6 +744,7 @@
     {
       "a": "opus_row",
       "b": "opus_chunk22",
+      "d_coded": true,
       "n_common": 44,
       "n_numeric": 42,
       "n_differ": 0,
@@ -834,24 +1051,8 @@
       "M_own_con: 'assertive' not in ['owned', 'attributed', 'impersonal']",
       "M_assert_con: 'owned' is not a number"
     ],
-    "aaec040c28": [
-      "C_labels: 1 of 7 entries malformed"
-    ],
-    "e95c66b85a": [
-      "C_labels: 1 of 8 entries malformed"
-    ],
-    "e6960ce180": [
-      "C_labels: 2 of 3 entries malformed"
-    ],
     "8a33d77c41": [
-      "C_labels: 5 of 10 entries malformed",
       "borderline: not column names: ['1']"
-    ],
-    "2f2898305e": [
-      "C_labels: 2 of 10 entries malformed"
-    ],
-    "52a702d048": [
-      "C_labels: 1 of 4 entries malformed"
     ]
   },
   "n_human_rows": 31,

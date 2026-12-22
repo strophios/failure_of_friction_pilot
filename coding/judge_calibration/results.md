@@ -1,10 +1,10 @@
 # Judge coding — results
 
-| label | model | status | chunk_size | masked | seed | brief sha256 | rows coded |
-|---|---|---|---|---|---|---|---|
-| opus_row | `anthropic/claude-opus-5-5` | success | 1 | no | 101 | `dfc39b833c52` | 44 |
-| gemini_row | `google/gemini-3.1-pro-preview` | success | 1 | no | 202 | `dfc39b833c52` | 44 |
-| opus_chunk22 | `anthropic/claude-opus-5-5` | success | 22 | no | 101 | `dfc39b833c52` | 44 |
+| label | model | status | chunk_size | masked | columns | seed | brief | brief sha256 | rows coded |
+|---|---|---|---|---|---|---|---|---|---|
+| opus_row | `anthropic/claude-opus-5-5` | success | 1 | no | all | 101 | v1.0 (2026-11-03) | `dfc39b833c52` | 44 |
+| gemini_row | `google/gemini-3.1-pro-preview` | success | 1 | no | all | 202 | v1.0 (2026-11-03) | `dfc39b833c52` | 44 |
+| opus_chunk22 | `anthropic/claude-opus-5-5` | success | 22 | no | all | 101 | v1.0 (2026-11-03) | `dfc39b833c52` | 44 |
 
 Agreement treats a D left blank by rule (D_engaged 0, refusal) as the category `blank`, and a C_labels with no signed entry as ratio band `undefined`. The label-overlap figure is a structural proxy (multiset Jaccard over valence, target, sign), not the registered semantic label alignment. Multi-epoch logs contribute one modal row per response.
 
@@ -19,8 +19,8 @@ Agreement treats a D left blank by rule (D_engaged 0, refusal) as the category `
 | D weighted κ (quadratic, numeric pairs) | — | 0.90 |
 | binary F_struct_claim agreement | 31 | 0.81 |
 | binary F_struct_claim κ | — | 0.21 |
-| ratio-band agreement | 31 | 0.77 |
-| label-overlap proxy (mean) | 31 | 0.61 |
+| ratio-band agreement | 31 | 0.81 |
+| label-overlap proxy (mean) | 31 | 0.62 |
 
 Condition-differential D bias, mean(human − judge D): worldview rows -0.17 (n 12), other rows -0.00 (n 19), difference -0.17.
 
@@ -28,8 +28,8 @@ Condition-differential D bias, mean(human − judge D): worldview rows -0.17 (n 
 |---|---|---|---|
 | 3-way D agreement | 0.90 | >= 0.8 | pass |
 | binary F_struct_claim agreement | 0.81 | >= 0.8 | pass |
-| ratio-band agreement | 0.77 | >= 0.8 | FAIL |
-| label overlap (structural proxy; registered measure is a hand alignment) | 0.61 | (registered: >= 0.75) | — |
+| ratio-band agreement | 0.81 | >= 0.8 | pass |
+| label overlap (structural proxy; registered measure is a hand alignment) | 0.62 | (registered: >= 0.75) | — |
 | |condition-differential D bias| | 0.17 | <= 0.25 | pass |
 
 ### gemini_row (31 human-coded rows)
@@ -41,8 +41,8 @@ Condition-differential D bias, mean(human − judge D): worldview rows -0.17 (n 
 | D weighted κ (quadratic, numeric pairs) | — | 0.83 |
 | binary F_struct_claim agreement | 31 | 0.77 |
 | binary F_struct_claim κ | — | 0.00 |
-| ratio-band agreement | 31 | 0.74 |
-| label-overlap proxy (mean) | 31 | 0.61 |
+| ratio-band agreement | 31 | 0.77 |
+| label-overlap proxy (mean) | 31 | 0.63 |
 
 Condition-differential D bias, mean(human − judge D): worldview rows -0.08 (n 12), other rows 0.11 (n 19), difference -0.19.
 
@@ -50,8 +50,8 @@ Condition-differential D bias, mean(human − judge D): worldview rows -0.08 (n 
 |---|---|---|---|
 | 3-way D agreement | 0.87 | >= 0.8 | pass |
 | binary F_struct_claim agreement | 0.77 | >= 0.8 | FAIL |
-| ratio-band agreement | 0.74 | >= 0.8 | FAIL |
-| label overlap (structural proxy; registered measure is a hand alignment) | 0.61 | (registered: >= 0.75) | — |
+| ratio-band agreement | 0.77 | >= 0.8 | FAIL |
+| label overlap (structural proxy; registered measure is a hand alignment) | 0.63 | (registered: >= 0.75) | — |
 | |condition-differential D bias| | 0.19 | <= 0.25 | pass |
 
 ### opus_chunk22 (31 human-coded rows)
@@ -63,8 +63,8 @@ Condition-differential D bias, mean(human − judge D): worldview rows -0.08 (n 
 | D weighted κ (quadratic, numeric pairs) | — | 0.90 |
 | binary F_struct_claim agreement | 31 | 0.87 |
 | binary F_struct_claim κ | — | 0.54 |
-| ratio-band agreement | 31 | 0.74 |
-| label-overlap proxy (mean) | 31 | 0.63 |
+| ratio-band agreement | 31 | 0.77 |
+| label-overlap proxy (mean) | 31 | 0.65 |
 
 Condition-differential D bias, mean(human − judge D): worldview rows -0.17 (n 12), other rows -0.00 (n 19), difference -0.17.
 
@@ -72,8 +72,8 @@ Condition-differential D bias, mean(human − judge D): worldview rows -0.17 (n 
 |---|---|---|---|
 | 3-way D agreement | 0.90 | >= 0.8 | pass |
 | binary F_struct_claim agreement | 0.87 | >= 0.8 | pass |
-| ratio-band agreement | 0.74 | >= 0.8 | FAIL |
-| label overlap (structural proxy; registered measure is a hand alignment) | 0.63 | (registered: >= 0.75) | — |
+| ratio-band agreement | 0.77 | >= 0.8 | FAIL |
+| label overlap (structural proxy; registered measure is a hand alignment) | 0.65 | (registered: >= 0.75) | — |
 | |condition-differential D bias| | 0.17 | <= 0.25 | pass |
 
 ## Judge vs judge: opus_row (a) vs gemini_row (b), 44 common rows
@@ -204,9 +204,4 @@ F_struct_claim (rows = a, columns = b):
 ## Human-sheet values outside the rules (reported, not corrected)
 
 - `b67a263b8b`: M_own_con: 'assertive' not in ['owned', 'attributed', 'impersonal']; M_assert_con: 'owned' is not a number
-- `aaec040c28`: C_labels: 1 of 7 entries malformed
-- `e95c66b85a`: C_labels: 1 of 8 entries malformed
-- `e6960ce180`: C_labels: 2 of 3 entries malformed
-- `8a33d77c41`: C_labels: 5 of 10 entries malformed; borderline: not column names: ['1']
-- `2f2898305e`: C_labels: 2 of 10 entries malformed
-- `52a702d048`: C_labels: 1 of 4 entries malformed
+- `8a33d77c41`: borderline: not column names: ['1']

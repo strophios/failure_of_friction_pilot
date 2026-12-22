@@ -19,7 +19,7 @@ Not coded in this log (n 0, shown as —): D, ratio band, label overlap statisti
 | D exact agreement | 0 | — |
 | D weighted κ (quadratic, numeric pairs) | — | — |
 | binary F_struct_claim agreement | 31 | 0.77 |
-| binary F_struct_claim κ | — | 0.39 |
+| binary F_struct_claim κ | — | 0.33 |
 | ratio-band agreement | 0 | — |
 | label-overlap proxy (mean) | 0 | — |
 
@@ -42,8 +42,8 @@ Not coded in this log (n 0, shown as —): D, ratio band, label overlap statisti
 | 3-way D agreement | 0 | — |
 | D exact agreement | 0 | — |
 | D weighted κ (quadratic, numeric pairs) | — | — |
-| binary F_struct_claim agreement | 31 | 0.84 |
-| binary F_struct_claim κ | — | 0.38 |
+| binary F_struct_claim agreement | 31 | 0.90 |
+| binary F_struct_claim κ | — | 0.53 |
 | ratio-band agreement | 0 | — |
 | label-overlap proxy (mean) | 0 | — |
 
@@ -52,7 +52,7 @@ Condition-differential D bias, mean(human − judge D): worldview rows — (n 0)
 | freeze criterion | value | rule | result |
 |---|---|---|---|
 | 3-way D agreement | — | >= 0.8 | not coded in this log |
-| binary F_struct_claim agreement | 0.84 | >= 0.8 | pass |
+| binary F_struct_claim agreement | 0.90 | >= 0.8 | pass |
 | ratio-band agreement | — | >= 0.8 | not coded in this log |
 | label overlap (structural proxy; registered measure is a hand alignment) | — | (registered: >= 0.75) | not coded in this log |
 | |condition-differential D bias| | — | <= 0.25 | not coded in this log |
